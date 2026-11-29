@@ -61,7 +61,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 .num{font:inherit;font-size:16px;width:76px;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid #555;background:#1c1d20;color:#fff;text-align:center;direction:ltr}
 .num.lt{background:var(--card);color:var(--ink);border-color:var(--mute)}
 .mod .lbl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.seg{display:inline-flex;gap:0}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+.seg{display:inline-flex;gap:0}.seg[hidden]{display:none}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
@@ -98,14 +98,14 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
         <div class="ctl" style="margin-bottom:8px">
           <button id="mSteady" aria-pressed="true">הזזה ידנית</button>
           <button id="mWave" aria-pressed="false">LFO</button>
-          <span class="seg" role="group" aria-label="צורת גל"><button data-sh="sin" aria-pressed="true">סינוס</button><button data-sh="tri" aria-pressed="false">משולש</button><button data-sh="sq" aria-pressed="false">מרובע</button></span>
+          <span class="seg" hidden role="group" aria-label="צורת גל"><button data-sh="sin" aria-pressed="true">סינוס</button><button data-sh="tri" aria-pressed="false">משולש</button><button data-sh="sq" aria-pressed="false">מרובע</button></span>
           <button id="pause" aria-pressed="false">השהייה</button>
         </div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
-        <div class="ctl"><label for="ncv">מתח בשקע:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
+        <div class="ctl"><label for="ncv">מתח בכניסה:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
         <input type="range" id="cv" min="-4" max="4" step="0.1" value="2">
         <div class="fig"><canvas id="cnv"></canvas></div>
-        <div class="legend"><span style="--c:var(--red)">המתח בשקע</span><span style="--c:var(--blue)">העומק בפועל</span><span style="--c:var(--mute)">איפה הכחול עומד</span></div>
+        <div class="legend"><span style="--c:var(--red)">המתח בכניסה</span><span style="--c:var(--blue)">העומק בפועל</span><span style="--c:var(--mute)">איפה הכחול עומד</span></div>
       </div>
     </div>
   </div>
@@ -119,11 +119,11 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // בפאנל עם כתיבה מימין לשמאל: בכפתור, ימינה (עם כיוון השעון) = יותר
 const ang=v=>-135+270*v;
 function cvNow(){if(!S.wave)return S.cv;const a=S.t*1.6,v=Math.sin(a);return S.shape==='tri'?4*(2/Math.PI)*Math.asin(v):S.shape==='sq'?(v>=0?4:-4):4*v}
-function modeUI(){mS.setAttribute('aria-pressed',!S.wave);mW.setAttribute('aria-pressed',S.wave);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S.wave&&b.dataset.sh===S.shape))}
+function modeUI(){mS.setAttribute('aria-pressed',!S.wave);mW.setAttribute('aria-pressed',S.wave);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S.wave&&b.dataset.sh===S.shape));document.querySelector('.seg').hidden=!S.wave}
 function eff(cv){return clamp(S.blue+S.white*cv/4,0,1)}
 function words(){
   const w=S.white;
-  if(Math.abs(w)<.06)return['הברז הלבן באמצע: המתח בשקע לא משפיע בכלל.','הכחול נשאר בדיוק איפה שהוא.'];
+  if(Math.abs(w)<.06)return['הברז הלבן באמצע: המתח בכניסה לא משפיע בכלל.','הכחול נשאר בדיוק איפה שהוא.'];
   if(w>0)return['הברז הלבן ימינה: מתח חיובי פותח את הברז הכחול.','מתח שלילי סוגר אותו. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
   return['הברז הלבן שמאלה: מתח חיובי סוגר את הברז הכחול.','הלבן הופך את המתח. מתח שלילי דווקא פותח. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
 }
