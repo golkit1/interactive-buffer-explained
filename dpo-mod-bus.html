@@ -61,6 +61,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 .num{font:inherit;font-size:16px;width:76px;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid #555;background:#1c1d20;color:#fff;text-align:center;direction:ltr}
 .num.lt{background:var(--card);color:var(--ink);border-color:var(--mute)}
 .mod .lbl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.seg{display:inline-flex;gap:0}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
@@ -95,13 +96,13 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
       </div>
       <div class="card">
         <div class="ctl" style="margin-bottom:8px">
-          <strong>מה נכנס בשקע?</strong>
-          <button id="mSteady" aria-pressed="true">מתח קבוע</button>
-          <button id="mWave" aria-pressed="false">גל איטי</button>
+          <button id="mSteady" aria-pressed="true">הזזה ידנית</button>
+          <button id="mWave" aria-pressed="false">LFO</button>
+          <span class="seg" role="group" aria-label="צורת גל"><button data-sh="sin" aria-pressed="true">סינוס</button><button data-sh="tri" aria-pressed="false">משולש</button><button data-sh="sq" aria-pressed="false">מרובע</button></span>
           <button id="pause" aria-pressed="false">השהייה</button>
         </div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
-        <div class="ctl"><label for="ncv">מתח בשקע:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span><span id="cvl" style="color:var(--mute);font-size:14px"></span></div>
+        <div class="ctl"><label for="ncv">מתח בשקע:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
         <input type="range" id="cv" min="-4" max="4" step="0.1" value="2">
         <div class="fig"><canvas id="cnv"></canvas></div>
         <div class="legend"><span style="--c:var(--red)">המתח בשקע</span><span style="--c:var(--blue)">העומק בפועל</span><span style="--c:var(--mute)">איפה הכחול עומד</span></div>
@@ -112,18 +113,19 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 
 <script>
 {
-const S={blue:.6,white:-.7,cv:2,wave:false,paused:false,t:0,hist:[]};
+const S={blue:.6,white:-.7,cv:2,wave:false,paused:false,shape:'sin',t:0,hist:[]};
 const kb=document.getElementById('kb'),kw=document.getElementById('kw');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // בפאנל עם כתיבה מימין לשמאל: בכפתור, ימינה (עם כיוון השעון) = יותר
 const ang=v=>-135+270*v;
-function cvNow(){return S.wave?4*Math.sin(S.t*1.6):S.cv}
+function cvNow(){if(!S.wave)return S.cv;const a=S.t*1.6,v=Math.sin(a);return S.shape==='tri'?4*(2/Math.PI)*Math.asin(v):S.shape==='sq'?(v>=0?4:-4):4*v}
+function modeUI(){mS.setAttribute('aria-pressed',!S.wave);mW.setAttribute('aria-pressed',S.wave);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S.wave&&b.dataset.sh===S.shape))}
 function eff(cv){return clamp(S.blue+S.white*cv/4,0,1)}
 function words(){
   const w=S.white;
-  if(Math.abs(w)<.06)return['הלבן באמצע: המתח בשקע לא משפיע בכלל.','הכחול נשאר בדיוק איפה שהוא.'];
-  if(w>0)return['הלבן ימינה: מתח חיובי פותח את הברז הכחול.','מתח שלילי סוגר אותו. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
-  return['הלבן שמאלה: מתח חיובי סוגר את הברז הכחול.','הלבן הופך את המתח. מתח שלילי דווקא פותח. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
+  if(Math.abs(w)<.06)return['הברז הלבן באמצע: המתח בשקע לא משפיע בכלל.','הכחול נשאר בדיוק איפה שהוא.'];
+  if(w>0)return['הברז הלבן ימינה: מתח חיובי פותח את הברז הכחול.','מתח שלילי סוגר אותו. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
+  return['הברז הלבן שמאלה: מתח חיובי סוגר את הברז הכחול.','הלבן הופך את המתח. מתח שלילי דווקא פותח. ככל שהלבן רחוק מהאמצע, ההשפעה חזקה יותר.'];
 }
 function setKnob(el,v,min){el.querySelector('.ptr').style.transform=`rotate(${ang((v-min)/(1-min))}deg)`}
 function render(){
@@ -140,11 +142,10 @@ function render(){
   sm.textContent=`${f(c,1)} × ${f(w2,2)} = ${f(c*w2,2)}`;say.appendChild(sm);
   const put=(id,v)=>{const el=document.getElementById(id);if(document.activeElement!==el)el.value=v};
   put('nb',Math.round(S.blue*100));put('nw',(Math.round(S.white*100)/100).toString());put('ncv',c.toFixed(1));
-  document.getElementById('cvl').textContent=S.wave?'(גל איטי בין מינוס 4 לפלוס 4)':'';
   if(S.wave)document.getElementById('cv').value=c.toFixed(1);
   const pb=document.getElementById('pause');pb.setAttribute('aria-pressed',S.paused);pb.textContent=S.paused?'המשך':'השהייה';
 }
-function manual(v){S.cv=clamp(Math.round(v*10)/10,-4,4);S.wave=false;mS.setAttribute('aria-pressed','true');mW.setAttribute('aria-pressed','false');document.getElementById('cv').value=S.cv;render()}
+function manual(v){S.cv=clamp(Math.round(v*10)/10,-4,4);S.wave=false;modeUI();document.getElementById('cv').value=S.cv;render()}
 function drag(el,key,min){
   let y0,v0;
   el.addEventListener('pointerdown',e=>{y0=e.clientY;v0=S[key];el.setPointerCapture(e.pointerId)});
@@ -162,8 +163,9 @@ num('nw',v=>{S.white=clamp(v,-1,1);render()});
 num('ncv',v=>manual(v));
 ['nb','nw','ncv'].forEach(id=>document.getElementById(id).addEventListener('change',render));
 document.getElementById('pause').onclick=()=>{S.paused=!S.paused;render()};
-mS.onclick=()=>{S.cv=+cvNow().toFixed(1);document.getElementById('cv').value=S.cv;S.wave=false;mS.setAttribute('aria-pressed','true');mW.setAttribute('aria-pressed','false');render()};
-mW.onclick=()=>{S.wave=true;mW.setAttribute('aria-pressed','true');mS.setAttribute('aria-pressed','false');render()};
+mS.onclick=()=>{S.cv=+cvNow().toFixed(1);document.getElementById('cv').value=S.cv;S.wave=false;modeUI();render()};
+mW.onclick=()=>{S.wave=true;modeUI();render()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.shape=b.dataset.sh;S.wave=true;modeUI();render()});
 
 const cnv=document.getElementById('cnv'),ctx=cnv.getContext('2d');
 cnv.style.cursor='ns-resize';cnv.style.touchAction='none';
