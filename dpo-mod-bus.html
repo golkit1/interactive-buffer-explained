@@ -91,8 +91,8 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
     <div class="right">
       <div class="card">
         <p class="say" id="say"></p>
-        <div class="meter" aria-hidden="true"><i id="bar"></i><b id="mark"></b></div>
-        <div class="mrow"><span>סגור</span><span id="pct"></span><span>פתוח עד הסוף</span></div>
+        <div class="meter" dir="ltr" aria-hidden="true"><i id="bar"></i><b id="mark"></b></div>
+        <div class="mrow" dir="ltr"><span>סגור</span><span id="pct"></span><span>פתוח עד הסוף</span></div>
         <div class="legend" style="margin-top:6px"><span style="--c:var(--ink)">איפה נמצא הברז הכחול</span><span style="--c:var(--blue)">מיקום הברז הכחול בפועל</span></div>
       </div>
       <div class="card">
@@ -104,7 +104,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
         </div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
         <div class="ctl"><label for="ncv">מתח בכניסה:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
-        <input type="range" id="cv" min="-4" max="4" step="0.1" value="2">
+        <input type="range" dir="ltr" id="cv" min="-4" max="4" step="0.1" value="2">
         <div class="fig"><canvas id="cnv"></canvas></div>
         <div class="legend"><span style="--c:var(--red)">המתח בכניסה</span><span style="--c:var(--blue)">מיקום הברז הכחול בפועל</span><span style="--c:var(--mute)">איפה נמצא הברז הכחול</span></div>
       </div>
