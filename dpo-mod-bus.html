@@ -58,6 +58,9 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 .mini{width:56px;height:56px;margin-bottom:8px}
 .legend{display:flex;gap:18px;font-size:13px;color:var(--mute);flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px;background:var(--c)}
+.num{font:inherit;font-size:16px;width:76px;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid #555;background:#1c1d20;color:#fff;text-align:center;direction:ltr}
+.num.lt{background:var(--card);color:var(--ink);border-color:var(--mute)}
+.mod .lbl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
@@ -71,13 +74,13 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
         <div>
           <div class="knob k-blue" id="kb" tabindex="0" role="slider" aria-label="כפתור כחול: עומק" aria-valuemin="0" aria-valuemax="100"><div class="skirt"></div><div class="cap"></div><div class="ptr"></div></div>
           <div class="scale"><span>פתוח</span><span>סגור</span></div>
-          <div class="lbl">כחול: עומק המודולציה</div>
+          <label class="lbl">כחול: עומק <input class="num" id="nb" type="number" min="0" max="100" step="1" inputmode="numeric"> %</label>
         </div>
         <div class="led" id="led" title="נורית העומק"></div>
         <div>
           <div class="knob k-white" id="kw" tabindex="0" role="slider" aria-label="כפתור לבן: כמות וכיוון" aria-valuemin="-100" aria-valuemax="100"><div class="skirt"></div><div class="cap"></div><div class="ptr"></div></div>
-          <div class="scale"><span>1</span><span>0</span><span>−1</span></div>
-          <div class="lbl" id="wl"></div>
+          <div class="scale"><span>1</span><span>0</span><span dir="ltr">−1</span></div>
+          <label class="lbl">לבן: כפול <input class="num" id="nw" type="number" min="-1" max="1" step="0.05" inputmode="decimal"></label>
         </div>
         <div><div class="jack"></div><div class="lbl">שקע מתח בקרה</div></div>
       </div>
@@ -98,7 +101,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
           <button id="pause" aria-pressed="false">השהייה</button>
         </div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
-        <label for="cv" id="cvl"></label>
+        <div class="ctl"><label for="ncv">מתח בשקע:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span><span id="cvl" style="color:var(--mute);font-size:14px"></span></div>
         <input type="range" id="cv" min="-4" max="4" step="0.1" value="2">
         <div class="fig"><canvas id="cnv"></canvas></div>
         <div class="legend"><span style="--c:var(--red)">המתח בשקע</span><span style="--c:var(--blue)">העומק בפועל</span><span style="--c:var(--mute)">איפה הכחול עומד</span></div>
@@ -135,8 +138,9 @@ function render(){
   const f=(x,d)=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(d),w2=Math.round(S.white*20)/20;
   const sm=document.createElement('small');sm.dir='ltr';sm.style.textAlign='right';
   sm.textContent=`${f(c,1)} × ${f(w2,2)} = ${f(c*w2,2)}`;say.appendChild(sm);
-  document.getElementById('wl').textContent='לבן: כפול '+f(w2,2);
-  document.getElementById('cvl').textContent=S.wave?'גל איטי בין מינוס 4 לפלוס 4 וולט':'מתח בשקע: '+(c>0?'+':'')+c.toFixed(1)+' וולט';
+  const put=(id,v)=>{const el=document.getElementById(id);if(document.activeElement!==el)el.value=v};
+  put('nb',Math.round(S.blue*100));put('nw',(Math.round(S.white*100)/100).toString());put('ncv',c.toFixed(1));
+  document.getElementById('cvl').textContent=S.wave?'(גל איטי בין מינוס 4 לפלוס 4)':'';
   if(S.wave)document.getElementById('cv').value=c.toFixed(1);
   const pb=document.getElementById('pause');pb.setAttribute('aria-pressed',S.paused);pb.textContent=S.paused?'המשך':'השהייה';
 }
@@ -152,6 +156,11 @@ function drag(el,key,min){
 drag(kb,'blue',0);drag(kw,'white',-1);
 const mS=document.getElementById('mSteady'),mW=document.getElementById('mWave');
 document.getElementById('cv').addEventListener('input',e=>manual(+e.target.value));
+const num=(id,fn)=>document.getElementById(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v))fn(v)});
+num('nb',v=>{S.blue=clamp(v/100,0,1);render()});
+num('nw',v=>{S.white=clamp(v,-1,1);render()});
+num('ncv',v=>manual(v));
+['nb','nw','ncv'].forEach(id=>document.getElementById(id).addEventListener('change',render));
 document.getElementById('pause').onclick=()=>{S.paused=!S.paused;render()};
 mS.onclick=()=>{S.cv=+cvNow().toFixed(1);document.getElementById('cv').value=S.cv;S.wave=false;mS.setAttribute('aria-pressed','true');mW.setAttribute('aria-pressed','false');render()};
 mW.onclick=()=>{S.wave=true;mW.setAttribute('aria-pressed','true');mS.setAttribute('aria-pressed','false');render()};
