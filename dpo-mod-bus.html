@@ -62,6 +62,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 .num.lt{background:var(--card);color:var(--ink);border-color:var(--mute)}
 .mod .lbl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .seg{display:inline-flex;gap:0}.seg[hidden]{display:none}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+.cvwrap{position:relative;padding-bottom:18px}.cvwrap input{display:block}.zero{position:absolute;left:50%;top:8px;height:28px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;pointer-events:none}.zl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:13px;font-weight:600}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
@@ -104,7 +105,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
         </div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
         <div class="ctl"><label for="ncv">מתח בכניסה:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
-        <input type="range" dir="ltr" id="cv" min="-4" max="4" step="0.1" value="2">
+        <div class="cvwrap" dir="ltr"><input type="range" dir="ltr" id="cv" min="-4" max="4" step="0.1" value="2"><span class="zero" aria-hidden="true"></span><span class="zl" aria-hidden="true">0</span></div>
         <div class="fig"><canvas id="cnv"></canvas></div>
         <div class="legend"><span style="--c:var(--red)">המתח בכניסה</span><span style="--c:var(--blue)">מיקום הברז הכחול בפועל</span><span style="--c:var(--mute)">איפה נמצא הברז הכחול</span></div>
       </div>
