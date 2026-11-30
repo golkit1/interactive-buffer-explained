@@ -61,7 +61,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 .num{font:inherit;font-size:16px;width:76px;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid #555;background:#1c1d20;color:#fff;text-align:center;direction:ltr}
 .num.lt{background:var(--card);color:var(--ink);border-color:var(--mute)}
 .mod .lbl{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.seg{display:inline-flex;gap:0}.seg[hidden]{display:none}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+.seg{display:inline-flex;gap:0}.seg[hidden],.lfo[hidden]{display:none}.seg button{border-radius:0;margin-inline-start:-2px}.seg button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;margin:0}.seg button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
 .cvwrap{position:relative;padding-bottom:18px}.cvwrap input{display:block}.zero{position:absolute;left:50%;top:8px;height:28px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;pointer-events:none}.zl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:13px;font-weight:600}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
@@ -103,6 +103,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
           <span class="seg" hidden role="group" aria-label="צורת גל"><button data-sh="sin" aria-pressed="true">סינוס</button><button data-sh="tri" aria-pressed="false">משולש</button><button data-sh="sq" aria-pressed="false">מרובע</button></span>
           <button id="pause" aria-pressed="false">השהייה</button>
         </div>
+        <div class="ctl lfo" hidden style="margin-bottom:8px"><label for="lf">תדר:</label><input type="range" dir="ltr" id="lf" min="0" max="1000" step="1" style="flex:1 1 160px;width:auto"><input class="num lt" id="lfn" type="number" min="0.02" max="5" step="0.01" inputmode="decimal"><span>הרץ</span></div>
         <p style="font-size:14px;color:var(--mute);margin:0">גררו את המחוון או גררו למעלה ולמטה על הגרף כדי לקבוע את המתח בעצמכם.</p>
         <div class="ctl"><label for="ncv">מתח בכניסה:</label><input class="num lt" id="ncv" type="number" min="-4" max="4" step="0.1" inputmode="decimal"><span>וולט</span></div>
         <div class="cvwrap" dir="ltr"><input type="range" dir="ltr" id="cv" min="-4" max="4" step="0.1" value="2"><span class="zero" aria-hidden="true"></span><span class="zl" aria-hidden="true">0</span></div>
@@ -115,13 +116,13 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
 
 <script>
 {
-const S={blue:.6,white:-.7,cv:2,wave:false,paused:false,shape:'sin',t:0,hist:[]};
+const S={blue:.6,white:-.7,cv:2,wave:false,paused:false,f:.25,ph:0,shape:'sin',t:0,hist:[]};
 const kb=document.getElementById('kb'),kw=document.getElementById('kw');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // בפאנל עם כתיבה מימין לשמאל: בכפתור, ימינה (עם כיוון השעון) = יותר
 const ang=v=>-135+270*v;
-function cvNow(){if(!S.wave)return S.cv;const a=S.t*1.6,v=Math.sin(a);return S.shape==='tri'?4*(2/Math.PI)*Math.asin(v):S.shape==='sq'?(v>=0?4:-4):4*v}
-function modeUI(){mS.setAttribute('aria-pressed',!S.wave);mW.setAttribute('aria-pressed',S.wave);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S.wave&&b.dataset.sh===S.shape));document.querySelector('.seg').hidden=!S.wave}
+function cvNow(){if(!S.wave)return S.cv;const v=Math.sin(S.ph);return S.shape==='tri'?4*(2/Math.PI)*Math.asin(v):S.shape==='sq'?(v>=0?4:-4):4*v}
+function modeUI(){mS.setAttribute('aria-pressed',!S.wave);mW.setAttribute('aria-pressed',S.wave);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',S.wave&&b.dataset.sh===S.shape));document.querySelector('.seg').hidden=!S.wave;document.querySelector('.lfo').hidden=!S.wave}
 function eff(cv){return clamp(S.blue+S.white*cv/4,0,1)}
 function words(){
   const w=S.white;
@@ -164,6 +165,14 @@ num('nb',v=>{S.blue=clamp(v/100,0,1);render()});
 num('nw',v=>{S.white=clamp(v,-1,1);render()});
 num('ncv',v=>manual(v));
 ['nb','nw','ncv'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+const lf=document.getElementById('lf'),lfn=document.getElementById('lfn');
+const toX=f=>Math.round(1000*Math.log(f/.02)/Math.log(250)),toF=x=>.02*Math.pow(250,x/1000);
+const fmtF=f=>f<1?f.toFixed(2):f.toFixed(1);
+function setF(f,from){S.f=clamp(f,.02,5);if(from!=='r')lf.value=toX(S.f);if(from!=='n'||document.activeElement!==lfn)lfn.value=fmtF(S.f)}
+lf.addEventListener('input',()=>setF(toF(+lf.value),'r'));
+lfn.addEventListener('input',()=>{const v=parseFloat(lfn.value);if(!isNaN(v)&&v>0)setF(v,'n')});
+lfn.addEventListener('change',()=>setF(S.f));
+setF(S.f);
 document.getElementById('pause').onclick=()=>{S.paused=!S.paused;render()};
 mS.onclick=()=>{S.cv=+cvNow().toFixed(1);document.getElementById('cv').value=S.cv;S.wave=false;modeUI();render()};
 mW.onclick=()=>{S.wave=true;modeUI();render()};
@@ -205,7 +214,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){
   const dt=(now-last)/1000;last=now;
-  if(!S.paused){S.t+=dt;const c=cvNow();S.hist.push({c,e:eff(c),b:S.blue});if(S.hist.length>200)S.hist.shift();if(S.wave)render()}
+  if(!S.paused){S.t+=dt;if(S.wave)S.ph=(S.ph+2*Math.PI*S.f*Math.min(dt,.1))%(2*Math.PI);const c=cvNow();S.hist.push({c,e:eff(c),b:S.blue});if(S.hist.length>200)S.hist.shift();if(S.wave)render()}
   else if(S.hist.length){const c=cvNow();S.hist[S.hist.length-1]={c,e:eff(c),b:S.blue}}
   draw();requestAnimationFrame(tick);
 }
