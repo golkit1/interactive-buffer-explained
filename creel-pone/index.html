@@ -1,0 +1,316 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>אטלס קריל פון</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a studio log sheet. Sticky filter strip, four views (timeline, map, links, catalog), a side drawer for one album. */
+:root{
+  --bg:#eef0ec; --panel:#f8f9f6; --ink:#1d2430; --muted:#5d6676; --line:#cfd4cc; --grid:#dde1d9;
+  --accent:#d4561c; --accent-ink:#ffffff;
+  --m-synth:#d4561c; --m-computer:#2a6fbb; --m-tape:#3f8a5a; --m-other:#8a7aa8; --m-none:#9aa1ad;
+  --f-display:"Rubik","Assistant",system-ui,sans-serif; --f-body:"Assistant","Rubik",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --ink:#e6e9ee; --muted:#9aa3b2; --line:#2d3542; --grid:#232a35;
+  --accent:#ff7a3d; --accent-ink:#12161d;
+  --m-synth:#ff7a3d; --m-computer:#5ea4ff; --m-tape:#5fc488; --m-other:#b5a4dd; --m-none:#6c7482; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --ink:#e6e9ee; --muted:#9aa3b2; --line:#2d3542; --grid:#232a35;
+  --accent:#ff7a3d; --accent-ink:#12161d;
+  --m-synth:#ff7a3d; --m-computer:#5ea4ff; --m-tape:#5fc488; --m-other:#b5a4dd; --m-none:#6c7482; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+header.top{padding-block:28px 14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 .lat{font-family:var(--f-mono);font-weight:500;font-size:.42em;color:var(--muted);letter-spacing:.08em;display:block;margin-top:8px}
+.lede{max-width:68ch;color:var(--muted);margin:10px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:500;font-size:15px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-direction:column;gap:10px;padding-block:10px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{font-family:var(--f-display);font-weight:500;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:999px;border:1px solid transparent}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+nav.tabs a:hover{border-color:var(--line);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input,.filters select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0}
+.filters input[type=search]{flex:1 1 200px;max-width:320px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:4px;padding:3px 7px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.count{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-inline-start:auto}
+button.reset{font:inherit;font-size:13px;background:none;border:none;color:var(--accent);cursor:pointer;padding:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+main{padding-block:18px 60px}
+.view[hidden]{display:none}
+.vhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.vhead h2{font-family:var(--f-display);font-size:20px;margin:0}
+.vhead p{margin:0;color:var(--muted);font-size:14px;max-width:70ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);background:var(--panel);border-radius:8px}
+svg text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+svg .lane-label{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+svg .gl{stroke:var(--grid)}
+svg .dot{cursor:pointer;stroke:var(--panel);stroke-width:1}
+svg .dot:hover,svg .dot.sel{stroke:var(--ink);stroke-width:2}
+svg .span{stroke-width:2;opacity:.18}
+svg .bubble{cursor:pointer;fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:1.5}
+svg .bubble.on{fill-opacity:.7}
+svg .blabel{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
+svg .edge{stroke:var(--muted);stroke-opacity:.4;stroke-width:1.5}
+svg .edge:hover{stroke:var(--accent);stroke-opacity:1}
+.complist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}
+.crow{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
+.crow>button{all:unset;display:flex;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:8px 10px;cursor:pointer}
+.crow>button:focus-visible{outline:2px solid var(--accent)}
+.crow .nm{font-family:var(--f-display);font-weight:500}
+.crow .ct{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.crow .alb[hidden]{display:none}
+.crow .alb{padding:0 10px 10px;display:flex;flex-direction:column;gap:4px}
+.crow .alb button{all:unset;cursor:pointer;font-size:13px;line-height:1.3}
+.crow .alb button:hover{color:var(--accent)}
+.crow .alb small{color:var(--muted);font-size:11px}
+.why{font-size:12px;color:var(--muted);line-height:1.45;margin:-2px 0 8px;padding-inline-start:8px;border-inline-start:2px solid var(--line)}
+.rellist{display:flex;flex-direction:column;gap:2px;margin:6px 0 14px}
+.rellist button{align-self:flex-start;font-family:var(--f-mono);font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:3px 7px;cursor:pointer}
+svg .node{cursor:pointer;stroke:var(--panel);stroke-width:1.2}
+svg .nlabel{font-size:10px;fill:var(--ink);pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{all:unset;display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;min-width:0;border-top:3px solid var(--mc,var(--m-none))}
+.card:hover{border-color:var(--muted)}
+.card:focus-visible{outline:2px solid var(--accent)}
+.card .cov{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:var(--grid);margin-bottom:6px}
+.card .cov.ph{background:repeating-linear-gradient(45deg,var(--grid) 0 6px,transparent 6px 12px)}
+.dcov{display:block;width:180px;max-width:100%;border-radius:6px;margin:0 0 12px;border:1px solid var(--line)}
+.card .no{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.card .ar{font-family:var(--f-display);font-weight:500;font-size:15px;line-height:1.25}
+.card .ti{font-size:13px;color:var(--muted);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--muted)}
+.maplist{margin-top:14px}
+.empty{color:var(--muted);padding:30px;text-align:center}
+aside.drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:var(--panel);border-inline-start:1px solid var(--line);z-index:20;overflow-y:auto;box-shadow:0 0 40px rgba(0,0,0,.2);padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));transform:translateX(-105%);transition:transform .2s ease;left:0;right:auto}
+aside.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){aside.drawer{transition:none}}
+.drawer .close{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;float:left}
+.drawer .num{font-family:var(--f-mono);color:var(--accent);font-size:13px}
+.drawer h3{font-family:var(--f-display);font-size:22px;margin:4px 0 2px;line-height:1.2}
+.drawer .sub{color:var(--muted);margin:0 0 12px}
+.drawer dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0 0 14px}
+.drawer dt{color:var(--muted)}
+.drawer dd{margin:0}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.links a{font-family:var(--f-display);font-weight:500;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
+.links a.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.desc{font-size:14px;line-height:1.6;white-space:pre-line;border-top:1px solid var(--line);padding-top:12px}
+.rel{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.rel button{font-family:var(--f-mono);font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:3px 7px;cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:15}
+.note{font-size:12px;color:var(--muted);margin-top:24px;max-width:80ch}
+[dir=ltr]{unicode-bidi:isolate}
+</style>
+
+<header class="top wrap">
+  <h1>אטלס קריל פון<span class="lat" dir="ltr">CREEL PONE · UNHERALDED CLASSICS OF ELECTRONIC MUSIC, 1952–1984</span></h1>
+  <p class="lede">כל הוצאות הסדרה של קית' פולרטון ויטמן, ממוינות לפי שנה, מקום, כלים ואולפנים. לחיצה על אלבום פותחת את התיאור המלא, קישור לחנות וקישור להאזנה ביוטיוב.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <nav class="tabs" aria-label="תצוגות">
+      <a href="#timeline" data-v="timeline">ציר זמן</a>
+      <a href="#map" data-v="map">מפה</a>
+      <a href="#links" data-v="links">אילן קשרים</a>
+      <a href="#composers" data-v="composers">מלחינים</a>
+      <a href="#catalog" data-v="catalog">קטלוג</a>
+    </nav>
+    <div class="filters">
+      <input type="search" id="q" placeholder="חיפוש: מלחין, יצירה, מילה בתיאור" aria-label="חיפוש">
+      <div class="chips" id="decades" aria-label="עשור"></div>
+      <select id="fMed" aria-label="מדיום"></select>
+      <select id="fIns" aria-label="כלי"></select>
+      <select id="fStu" aria-label="אולפן"></select>
+      <select id="fGen" aria-label="סגנון"></select>
+      <select id="fCou" aria-label="מדינה"></select>
+      <select id="fCtx" aria-label="הקשר"></select>
+      <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fYt"> רק עם יוטיוב</label>
+      <button class="reset" id="reset" type="button">איפוס</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="view" id="v-timeline">
+    <div class="vhead"><h2>ציר זמן לפי מדינה</h2><p>כל נקודה היא אלבום, במיקום השנה המוקדמת של החומר שבו. הקו הדק מראה את טווח השנים. הצבע מסמן את המדיום העיקרי.</p></div>
+    <div class="legend" id="legend1"></div>
+    <div class="scroll" style="margin-top:8px"><svg id="tl"></svg></div>
+  </section>
+  <section class="view" id="v-map" hidden>
+    <div class="vhead"><h2>מפת הוצאות</h2><p>גודל העיגול לפי מספר האלבומים. לחיצה על מדינה מציגה את האלבומים שלה. המדינה משוערת מתוך התיאור, ואצל כ־20% מהאלבומים לא זוהתה.</p></div>
+    <div class="scroll"><svg id="map"></svg></div>
+    <div class="maplist" id="maplist"></div>
+  </section>
+  <section class="view" id="v-links" hidden>
+    <div class="vhead"><h2>אילן קשרים</h2><p>ויטמן מפנה בתיאורים לאלבומים אחרים בסדרה. כל קו הוא הפניה כזו, כך שאפשר לראות משפחות של צלילים, מלחינים ואולפנים. גוררים נקודות, גוללים להתקרבות.</p></div>
+    <div class="legend" id="legend2"></div>
+    <div class="scroll" style="margin-top:8px"><svg id="net"></svg></div>
+  </section>
+  <section class="view" id="v-composers" hidden>
+    <div class="vhead"><h2>מלחינים</h2><p>כל מי שמופיע כיוצר באלבום בסדרה. "מוזכר" סופר אלבומים אחרים שבתיאור שלהם מופיע השם. לחיצה על שם פותחת את הרשימה.</p></div>
+    <div id="comp" class="complist"></div>
+  </section>
+  <section class="view" id="v-catalog" hidden>
+    <div class="vhead"><h2>קטלוג</h2><p>לפי מספר הקטלוג. הפס העליון בכל כרטיס מסמן את המדיום.</p></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <p class="note">המקור: עמודי המוצר של Alpha State NYC ופלייליסט קריל פון ביוטיוב, נובמבר 2026. שנים, מדינות, כלים ואולפנים חולצו אוטומטית מתוך התיאורים באנגלית, ולכן ייתכנו טעויות. התיאור המלא תמיד בעמוד החנות.</p>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="פרטי אלבום"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const PL='PL0y_iwxmSWws1IUxrwfUdHDazWP1hDboB';
+const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78]};
+const INS={tape:'סרט מגנטי / קונקרט',computer:'מחשב',modular:'מודולרי',moog:'מוג',ems:'EMS / סינתי',serge:'סרג׳',buchla:'בוכלה',arp:'ARP',organ:'עוגב',ondes:'אונד מרטנו',roland:'רולנד',synclavier:'סינקלביר',trautonium:'טראוטוניום',theremin:'תרמין',yamaha:'ימאהה',fairlight:'פיירלייט',vocoder:'ווקודר',eml:'EML',korg:'קורג',putney:'פטני',oberheim:'אוברהיים',polyfusion:'פוליפיוז׳ן',rca:'RCA',mellotron:'מלוטרון',strings:'כלי קשת',winds:'כלי נשיפה',piano:'פסנתר',percussion:'כלי הקשה',voice:'קול',guitar:'גיטרה',orchestra:'תזמורת / אנסמבל',prepared:'פסנתר מוכן'};
+const GEN={composition:'מוזיקה עכשווית',minimalism:'מינימליזם',improv:'אימפרוביזציה וג׳אז חופשי',psych:'פסיכדליה','sound art':'אמנות קול',library:'מוזיקת ספרייה','sound poetry':'שירת קול',folk:'פולק',soundtrack:'פסקול','art punk':'ארט פאנק'};
+const MED={synth:'סינתיסייזרים',computer:'מחשב',tape:'סרט מגנטי',other:'אחר',none:'לא צוין'};
+const SYN=['modular','moog','ems','serge','buchla','arp','roland','synclavier','yamaha','fairlight','eml','korg','putney','oberheim','polyfusion','rca','trautonium'];
+const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'computer':a.i.includes('tape')?'tape':a.i.length?'other':'none';
+const mcol=m=>`var(--m-${m})`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CTX={radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
+let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false},VIEW='timeline',mapSel='',COMP=[];
+
+fetch('catalog.json').then(r=>r.json()).then(d=>{DATA=d;d.forEach(a=>{a.m=med(a);BY[a.n]=a;a.blob=(a.n+' '+a.a+' '+a.t+' '+a.d+' '+a.l.join(' ')).toLowerCase()});
+  d.forEach(a=>a.r.forEach(r=>{(BACK[r]=BACK[r]||[]).push(a.n)}));buildComp();init();fetch('covers.json').then(r=>r.json()).then(c=>{COV=c;if(VIEW==='catalog'||VIEW==='map')render()}).catch(()=>{})});
+function buildComp(){const M=new Map();DATA.filter(a=>a.sc).forEach(a=>a.a.replace(/\([^)]*\)/g,'').split(/,\s*|\s+&\s+|\s+and\s+|\s*•\s*/).map(s=>s.trim()).filter(s=>s&&s.length>2&&!/^et\.? ?al/i.test(s)&&!/^\d/.test(s)&&!/\b(music|musik|musique|various|recordings?|electronic|composers?|works|studio|series|ensemble|group|duo|trio|orchestra|festival|vol\.?)\b/i.test(s)&&/[A-ZÀ-Ž][a-zà-ž]/.test(s)).forEach(nm=>{if(!M.has(nm))M.set(nm,{nm,own:new Set(),men:new Set()});M.get(nm).own.add(a.n)}));
+  M.forEach(c=>{if(c.nm.length<7)return;const k=c.nm.toLowerCase();DATA.forEach(a=>{if(!c.own.has(a.n)&&a.blob.includes(k))c.men.add(a.n)})});
+  COMP=[...M.values()].sort((a,b)=>(b.own.size+b.men.size)-(a.own.size+a.men.size)||a.nm.localeCompare(b.nm))}
+
+function opt(sel,label,obj,counts){sel.innerHTML=`<option value="">${label}</option>`+Object.entries(obj).filter(([k])=>!counts||counts[k]).sort((a,b)=>(counts?counts[b[0]]-counts[a[0]]:0)).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}${counts?` (${counts[k]})`:''}</option>`).join('')}
+function cnt(f){const c={};DATA.forEach(a=>[].concat(f(a)).forEach(k=>{if(k)c[k]=(c[k]||0)+1}));return c}
+function init(){
+  const years=DATA.filter(a=>a.y0);const conts=new Set(DATA.map(a=>a.c).filter(Boolean));
+  document.getElementById('stats').innerHTML=`<span><b>${DATA.length}</b> הוצאות</span><span><b>${conts.size}</b> מדינות</span><span><b dir="ltr">${d3.min(years,a=>a.y0)}–${d3.max(years,a=>a.y1)}</b> טווח שנים</span><span><b>${DATA.filter(a=>a.yt).length}</b> עם האזנה ביוטיוב</span><span><b>${DATA.reduce((s,a)=>s+a.r.length,0)}</b> הפניות בין אלבומים</span>`;
+  document.getElementById('decades').innerHTML=['1950','1960','1970','1980'].map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="false">${d.slice(2)}׳</button>`).join('');
+  opt(fMed,'כל המדיומים',MED,cnt(a=>a.m));opt(fIns,'כל הכלים',INS,cnt(a=>a.i));
+  const stu={};DATA.forEach(a=>a.s.forEach(s=>stu[s]=s));opt(fStu,'כל האולפנים',stu,cnt(a=>a.s));
+  opt(fGen,'כל הסגנונות',GEN,cnt(a=>a.g));opt(fCtx,'כל ההקשרים',CTX,cnt(a=>a.x));const cc={};Object.keys(CN).forEach(k=>cc[k]=CN[k][0]);cc['?']='לא זוהתה';opt(fCou,'כל המדינות',cc,cnt(a=>a.c||'?'));
+  const leg=Object.entries(MED).map(([k,v])=>`<span><i style="background:${mcol(k)}"></i>${v}</span>`).join('');legend1.innerHTML=leg;legend2.innerHTML=leg+'<span>גודל = מספר הקשרים</span>';
+  q.addEventListener('input',()=>{F.q=q.value.trim().toLowerCase();render()});
+  decades.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;F.dec.has(d)?F.dec.delete(d):F.dec.add(d);b.setAttribute('aria-pressed',F.dec.has(d));render()});
+  [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou'],['fCtx','ctx']].forEach(([id,k])=>document.getElementById(id).addEventListener('change',e=>{F[k]=e.target.value;render()}));
+  fYt.addEventListener('change',()=>{F.yt=fYt.checked;render()});
+  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false};q.value='';fYt.checked=false;['fMed','fIns','fStu','fGen','fCou','fCtx'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
+  scrim.addEventListener('click',closeD);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+  window.addEventListener('hashchange',route);route();
+}
+function pass(a){
+  if(F.q&&!a.blob.includes(F.q))return false;
+  if(F.dec.size&&!a.dec.some(d=>F.dec.has(d))&&!(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10))))return false;
+  if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
+  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.ctx&&!a.x.includes(F.ctx))return false; if(F.yt&&!a.yt)return false; return true}
+function route(){const h=location.hash.slice(1);VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===VIEW?'page':'false'));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+VIEW);render()}
+function render(){const L=DATA.filter(pass);count.textContent=`${L.length} מתוך ${DATA.length}`;
+  if(VIEW==='timeline')drawTL(L);else if(VIEW==='map')drawMap(L);else if(VIEW==='links')drawNet(L);else if(VIEW==='composers')drawComp(L);else drawGrid(L,grid)}
+function drawComp(L){const ok=new Set(L.map(a=>a.n));const list=COMP.filter(c=>[...c.own].some(n=>ok.has(n)));const el=document.getElementById('comp');
+  if(!list.length){el.innerHTML='<div class="empty">אין מלחינים שמתאימים לסינון.</div>';return}
+  const it=n=>{const a=BY[n];return `<button type="button" data-n="${esc(n)}"><span dir="ltr">CP ${esc(n)}</span> · <span dir="auto">${esc(a.t||a.a)}</span> <small>${a.y0||''}</small></button>`};
+  el.innerHTML=list.map((c,i)=>`<div class="crow"><button type="button" data-i="${i}" aria-expanded="false"><span class="nm" dir="auto">${esc(c.nm)}</span><span class="ct">${c.own.size} אלבומים${c.men.size?` · מוזכר ${c.men.size}`:''}</span></button><div class="alb" hidden>${[...c.own].map(it).join('')}${c.men.size?'<small>מוזכר בתיאור של:</small>'+[...c.men].map(it).join(''):''}</div></div>`).join('');
+  el.onclick=e=>{const ab=e.target.closest('.alb button');if(ab){openD(ab.dataset.n);return}const b=e.target.closest('.crow>button');if(b){const p=b.nextElementSibling;p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)}}}
+
+function drawTL(L){
+  const svg=d3.select('#tl');svg.selectAll('*').remove();
+  const rows=d3.rollups(L.filter(a=>a.y0),v=>v.length,a=>a.c||'?').sort((a,b)=>a[0]==='?'?1:b[0]==='?'?-1:b[1]-a[1]);
+  if(!rows.length){svg.attr('width',300).attr('height',60).append('text').attr('x',150).attr('y',35).attr('text-anchor','middle').text('אין תוצאות');return}
+  const lh=r=>Math.max(26,Math.ceil(r[1]/6)*8+10);const W=Math.max(900,document.querySelector('#v-timeline .scroll').clientWidth-2);
+  const ml=120,mr=20,mt=28;let y=mt;const lanes=rows.map(r=>{const o={k:r[0],y,h:lh(r)};y+=o.h;return o});const H=y+10;
+  const x=d3.scaleLinear().domain([1945,1992]).range([W-ml,mr]);// RTL: early years on the right
+  svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
+  for(let yr=1950;yr<=1990;yr+=5){svg.append('line').attr('class','gl').attr('x1',x(yr)).attr('x2',x(yr)).attr('y1',mt-6).attr('y2',H-6);svg.append('text').attr('x',x(yr)).attr('y',16).attr('text-anchor','middle').text(yr)}
+  lanes.forEach((ln,i)=>{if(i)svg.append('line').attr('class','gl').attr('x1',mr).attr('x2',W-ml+8).attr('y1',ln.y).attr('y2',ln.y);
+    svg.append('text').attr('class','lane-label').attr('x',W-8).attr('y',ln.y+16).attr('text-anchor','start').text(ln.k==='?'?'לא זוהתה':CN[ln.k][0])});
+  const byLane=d3.group(L.filter(a=>a.y0),a=>a.c||'?');
+  lanes.forEach(ln=>{const items=(byLane.get(ln.k)||[]).slice().sort((a,b)=>a.y0-b.y0);const used={};
+    items.forEach(a=>{const yr=Math.min(Math.max(a.y0,1945),1992);const b=Math.round(yr);used[b]=(used[b]||0)+1;const k=used[b]-1;
+      const cy=ln.y+9+(k%Math.max(1,Math.floor((ln.h-12)/8)))*8;const cx=x(yr)-Math.floor(k/Math.max(1,Math.floor((ln.h-12)/8)))*6;
+      if(a.y1&&a.y1>a.y0)svg.append('line').attr('class','span').attr('x1',x(Math.min(a.y1,1992))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
+      svg.append('circle').attr('class','dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})`)})});
+}
+
+function drawMap(L){
+  const svg=d3.select('#map');svg.selectAll('*').remove();const W=Math.max(760,document.querySelector('#v-map .scroll').clientWidth-2),H=W*0.5;
+  svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
+  const px=lng=>(lng+170)/340*W, py=lat=>(78-lat)/138*H;
+  for(let lng=-150;lng<=180;lng+=30)svg.append('line').attr('class','gl').attr('x1',px(lng)).attr('x2',px(lng)).attr('y1',0).attr('y2',H);
+  for(let lat=-60;lat<=75;lat+=15)svg.append('line').attr('class','gl').attr('x1',0).attr('x2',W).attr('y1',py(lat)).attr('y2',py(lat));
+  svg.append('line').attr('x1',0).attr('x2',W).attr('y1',py(0)).attr('y2',py(0)).attr('stroke','var(--line)').attr('stroke-dasharray','4 4');
+  [['צפון אמריקה',50,-110],['דרום אמריקה',-20,-60],['אירופה',62,5],['אסיה',55,95],['אוקיאניה',-38,145],['אפריקה',5,20]].forEach(([n,la,lo])=>svg.append('text').attr('x',px(lo)).attr('y',py(la)).attr('text-anchor','middle').style('font-size','13px').style('letter-spacing','.1em').style('opacity',.6).text(n));
+  const c=d3.rollups(L.filter(a=>a.c&&CN[a.c]),v=>v.length,a=>a.c).sort((a,b)=>b[1]-a[1]);const r=d3.scaleSqrt().domain([1,d3.max(c,d=>d[1])||1]).range([5,Math.max(26,W/30)]);
+  c.forEach(([k,n])=>{const[nm,la,lo]=CN[k];const g=svg.append('g').attr('transform',`translate(${px(lo)},${py(la)})`).style('cursor','pointer').on('click',()=>{mapSel=mapSel===k?'':k;drawMap(L)});
+    g.append('circle').attr('class','bubble'+(mapSel===k?' on':'')).attr('r',r(n)).append('title').text(`${nm}: ${n}`);
+    if(n>=3||mapSel===k)g.append('text').attr('class','blabel').attr('y',r(n)+12).attr('text-anchor','middle').text(`${nm} ${n}`)});
+  const box=document.getElementById('maplist');const unk=L.filter(a=>!a.c).length;
+  if(mapSel){const items=L.filter(a=>a.c===mapSel);box.innerHTML=`<div class="vhead"><h2>${CN[mapSel][0]}</h2><p>${items.length} אלבומים. לחיצה נוספת על העיגול מבטלת את הבחירה.</p></div><div class="grid"></div>`;drawGrid(items,box.querySelector('.grid'))}
+  else box.innerHTML=`<p class="vhead" style="color:var(--muted)">בחרו מדינה במפה. ${unk?`${unk} אלבומים בלי מדינה מזוהה מופיעים בקטלוג ובציר הזמן.`:''}</p>`;
+}
+
+let sim;
+function drawNet(L){
+  const svg=d3.select('#net');svg.selectAll('*').remove();if(sim)sim.stop();
+  const ok=new Set(L.map(a=>a.n));const links=[];L.forEach(a=>a.r.forEach(r=>{if(ok.has(r))links.push({source:a.n,target:r})}));
+  const deg={};links.forEach(l=>{deg[l.source]=(deg[l.source]||0)+1;deg[l.target]=(deg[l.target]||0)+1});
+  const nodes=L.filter(a=>deg[a.n]).map(a=>({id:a.n,a}));
+  const W=Math.max(760,document.querySelector('#v-links .scroll').clientWidth-2),H=Math.max(560,Math.min(900,nodes.length*5+300));
+  svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
+  if(!nodes.length){svg.append('text').attr('x',W/2).attr('y',60).attr('text-anchor','middle').text('אין קשרים בין האלבומים שנבחרו');return}
+  const g=svg.append('g');svg.call(d3.zoom().scaleExtent([.3,5]).on('zoom',e=>g.attr('transform',e.transform)));
+  const e=g.append('g').selectAll('line').data(links).join('line').attr('class','edge');
+  const rr=n=>4+Math.sqrt(deg[n.id])*2.4;
+  const nd=g.append('g').selectAll('circle').data(nodes).join('circle').attr('class','node').attr('r',rr).attr('fill',n=>mcol(n.a.m)).on('click',(ev,n)=>openD(n.id))
+    .call(d3.drag().on('start',(ev,d)=>{if(!ev.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(ev,d)=>{d.fx=ev.x;d.fy=ev.y}).on('end',(ev,d)=>{if(!ev.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  e.append('title').text(l=>{const s=(typeof l.source==='object'?l.source.id:l.source);const t=(typeof l.target==='object'?l.target.id:l.target);return `CP ${s} → CP ${t}\n${(BY[s].ctx||{})[t]||''}`});
+  nd.append('title').text(n=>`CP ${n.id} · ${n.a.a}`);
+  const lb=g.append('g').selectAll('text').data(nodes.filter(n=>deg[n.id]>=3)).join('text').attr('class','nlabel').attr('text-anchor','middle').text(n=>n.a.a.split(/[,;]/)[0].slice(0,22));
+  sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(40)).force('charge',d3.forceManyBody().strength(-60)).force('x',d3.forceX(W/2).strength(.05)).force('y',d3.forceY(H/2).strength(.07)).force('col',d3.forceCollide().radius(n=>rr(n)+2))
+   .on('tick',()=>{e.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nd.attr('cx',d=>d.x).attr('cy',d=>d.y);lb.attr('x',d=>d.x).attr('y',d=>d.y-rr(d)-3)});
+}
+
+function drawGrid(L,el){
+  if(!L.length){el.innerHTML='<div class="empty">אין אלבומים שמתאימים לסינון.</div>';return}
+  el.innerHTML=L.map(a=>`<button class="card" type="button" data-n="${esc(a.n)}" style="--mc:${mcol(a.m)}">${COV[a.h]?`<img class="cov" src="${COV[a.h]}" alt="" loading="lazy">`:'<span class="cov ph"></span>'}<span class="no"><span dir="ltr">CP ${esc(a.n)}</span><span dir="ltr">${a.y0?(a.y1&&a.y1!==a.y0?a.y0+'–'+a.y1:a.y0):''}</span></span><span class="ar" dir="auto">${esc(a.a)}</span><span class="ti" dir="auto">${esc(a.t)}</span><span class="meta">${a.c&&CN[a.c]?`<span class="tag">${CN[a.c][0]}</span>`:''}${a.i.slice(0,3).map(i=>`<span class="tag">${esc(INS[i]||i)}</span>`).join('')}${a.yt?'<span class="tag">▶ יוטיוב</span>':''}</span></button>`).join('');
+  el.onclick=e=>{const c=e.target.closest('.card');if(c)openD(c.dataset.n)};
+}
+
+function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>x!==n);
+  const yrs=a.y0?(a.y1&&a.y1!==a.y0?`${a.y0}–${a.y1}`:a.y0):'לא צוין';
+  const yt=a.yt?`https://www.youtube.com/watch?v=${a.yt}&list=${PL}`:`https://www.youtube.com/results?search_query=${encodeURIComponent((a.a+' '+a.t).slice(0,90))}`;
+  const relw=(arr,fn)=>arr.filter(r=>BY[r]).map(r=>`<button type="button" data-n="${esc(r)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,30))}</button>${fn(r)?`<div class="why" dir="ltr" lang="en" style="text-align:left">“${esc(fn(r))}”</div>`:''}`).join('');
+  const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
+  drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
+  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש ביוטיוב'}</a></div>
+  <dl><dt>שנים</dt><dd><span dir="ltr">${yrs}</span></dd><dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
+  ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
+  ${a.x.length?`<dt>הקשר</dt><dd>${a.x.map(x=>CTX[x]).join(' · ')}</dd>`:''}${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
+  ${a.r.length?`<div style="font-size:13px;color:var(--muted)">ויטמן מפנה מכאן אל (עם המשפט שבו ההפניה מופיעה)</div><div class="rellist">${relw(a.r,r=>(a.ctx||{})[r])}</div>`:''}${back.length?`<div style="font-size:13px;color:var(--muted)">אלבומים שמפנים לכאן</div><div class="rellist">${relw(back,r=>(BY[r].ctx||{})[a.n])}</div>`:''}
+  <div class="desc" dir="ltr" lang="en" style="text-align:left">${esc(a.d)}${a.d.length>=1590?' …':''}</div>`;
+  drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');scrim.hidden=false;
+  dclose.onclick=closeD;drawer.querySelectorAll('.rel button,.rellist button').forEach(b=>b.onclick=()=>openD(b.dataset.n));dclose.focus();
+  document.querySelectorAll('#tl .dot').forEach(c=>c.classList.remove('sel'));
+}
+function closeD(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.hidden=true}
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(render,200)});
+</script>
+
+</body></html>
