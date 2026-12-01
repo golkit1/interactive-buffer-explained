@@ -162,7 +162,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 </div>
 <div class="mod ctls"><span class="screw a"></span><span class="screw b"></span>
 <div class="ctl"><label for="eA1">עלייה – מעטפת 1</label><input id="eA1" type="range" min="0" max="60" step="0.1" value="0"><output id="oeA1">0.00 ש׳</output></div>
-<div class="ctl"><label for="eT1">ירידה – מעטפת 1</label><input id="eT1" type="range" min="0.2" max="60" step="0.1" value="6"><output id="oeT1">6.00 ש׳</output></div>
+<div class="ctl"><label for="eT1">ירידה – מעטפת 1</label><input id="eT1" type="range" min="0.2" max="60" step="0.1" value="21"><output id="oeT1">21.00 ש׳</output></div>
 <div class="ctl"><label for="eFB">גובה מתנד 2</label><input id="eFB" type="range" min="55" max="440" step="1" value="110"><output id="oeFB">110 הרץ</output></div>
 <div class="ctl"><label for="eFA">קצב בסיס מתנד 1</label><input id="eFA" type="range" min="0.1" max="5" step="0.1" value="0.8"><output id="oeFA">0.8 הרץ</output></div>
 <div id="eTwo" class="two">
@@ -176,7 +176,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={mode:'base',A1:0,T1:6,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
+const S={mode:'base',A1:0,T1:21,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
 let ctx=null,node=null,master=null,sound=true,t0=null,fired=false,last=performance.now()/1000,phA=0,vac=0,hist=[];
 function makeDSP(sr){const st={t1:-1,t4:-1,pa:0,pb:0,v:0,l1:0,l2:0},PI=Math.PI;
   return {trig(){st.t1=0;st.t4=0},run(o){for(let n=0;n<o.length;n++){let e1=0;if(st.t1>=0){const t=st.t1;e1=t<S.A1?t/S.A1:Math.max(0,1-(t-S.A1)/S.T1);st.t1+=1/sr;if(t>S.A1+S.T1)st.t1=-1}
@@ -198,7 +198,7 @@ $('eTrig').onclick=()=>{init();if(ctx){ctx.resume().catch(()=>{});dsp.trig()}t0=
 $('eSnd').onclick=()=>{sound=!sound;$('eSnd').setAttribute('aria-pressed',sound);$('eSnd').textContent=sound?'צליל פועל':'צליל כבוי';if(master)master.gain.setTargetAtTime(sound?1:0,ctx.currentTime,.02)};
 const CT=[['eA1','A1',v=>v.toFixed(2)+' ש׳'],['eT1','T1',v=>v.toFixed(2)+' ש׳'],['eFB','fB',v=>Math.round(v)+' הרץ'],['eFA','fA',v=>v.toFixed(1)+' הרץ'],['eFmK','fmK',v=>Math.round(v*100)+'%'],['eR4','R4',v=>v.toFixed(2)+' ש׳'],['eF4','F4',v=>v.toFixed(2)+' ש׳']];
 for(const[id,k,f]of CT)$(id).oninput=e=>{S[k]=+e.target.value;$('o'+id).textContent=f(S[k]);push()};
-const DEF={A1:0,T1:6,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
+const DEF={A1:0,T1:21,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
 function emode(m){S.mode=m;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);
   for(const[id,k]of CT){const el=$(id);el.value=DEF[k];el.dispatchEvent(new Event('input'))}
   for(const g of document.querySelectorAll('.g4'))g.style.display=m==='add'?'':'none';$('eTwo').style.display=m==='add'?'':'none';push()}
