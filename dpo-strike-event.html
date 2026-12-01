@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strike ו-Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: מעבדת סינתזה – ענייני, מדויק, מזמין לנסות
+   IDEA: לוח מודולים מאלומיניום עם צג אוסילוסקופ ירקרק
+   PICTURE: תרשים החיווט החי מעל צג שמצייר את המעטפת בזמן אמת
+   COLOUR AND TYPE: אלומיניום, דיו שחור, כבלים כתום־אלמוגי, סגול וטורקיז; רוביק
+   LAYOUT: כותרת, תרשים וצג ברוחב מלא, לוח בקרים מתחת, הסבר קצר בסוף */
+:root{color-scheme:light dark;--bg:light-dark(#e7e6e1,#141619);--panel:light-dark(#f4f3ef,#1d2024);--ink:light-dark(#17181a,#ecebe6);--mute:light-dark(#5d5f63,#9ea2a8);--line:light-dark(#c9c7bf,#33373d);--env:#e2553a;--trem:#6c5fd6;--vol:#169a78;--scr:#08110d;--ph:#7cf5ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.rack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.mod h2{font-size:15px;font-weight:500;margin:0 0 8px;color:var(--mute)}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--line);top:7px}
+.screw.a{left:7px}.screw.b{right:7px}
+#patch{width:100%;height:auto;display:block}
+.scope{background:var(--scr);border-radius:8px;position:relative;height:300px}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.read b{display:block;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;direction:rtl;text-align:right}
+.read span{font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--env);border-color:var(--env);color:#fff;font-weight:500}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--trem);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.ctl{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;min-height:44px}
+.ctl label{font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap;direction:rtl;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--env);height:28px}
+.warn{color:var(--env);font-size:14px;min-height:1.5em;margin:4px 0 0}
+.formula{direction:rtl;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px;margin-top:10px}
+.steps{margin:0;padding-inline-start:1.2em}.steps li{margin-bottom:6px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:4px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;font-size:17px;padding:0 20px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--env);font-weight:500}
+.tab[hidden]{display:none}
+.scope.sm{height:190px}
+@media(max-width:860px){.rack{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) 5em}.ctl input{grid-column:1/-1;grid-row:2}.read b{font-size:20px}.scope{height:230px}}
+.band{padding:14px max(2vw,12px)}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}.top .btns{margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.dia{display:flex;align-items:center}.dia svg{width:100%;max-height:calc(100vh - 360px);height:auto}
+.scope{height:calc(100vh - 470px);min-height:170px;max-height:380px}
+.mod{padding:10px 14px}.mod h2{margin:0 0 6px}
+.read{margin-top:6px}.read div{padding:5px 10px}.read b{font-size:20px}.legend{margin-top:5px}
+.ctls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.two{display:contents}
+.ctl{min-height:36px}
+@media(max-width:860px){.main,.ctls{grid-template-columns:minmax(0,1fr)}.scope{height:240px}.dia svg{max-height:none}}
+.main.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.dia{gap:14px}.book{margin:0;flex:0 0 36%;text-align:center}.book img{width:100%;max-height:calc(100vh - 400px);object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}.book figcaption{font-size:13px;color:var(--mute);margin-top:4px}.dia svg{flex:1 1 0;min-width:0}
+@media(max-width:860px){.dia{flex-direction:column}}
+[hidden]{display:none!important}
+#dg text.l{fill:var(--mute);font-size:13px}#dg text.h{fill:var(--ink);font-size:14px;font-weight:500}#dg text.e{fill:var(--mute);font-size:12px}
+#dg .lk{cursor:pointer}#dg g.lk:hover circle{stroke-width:2.2}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.pop .card{background:var(--panel);border-radius:12px;padding:16px 18px;max-width:min(900px,96vw);max-height:94vh;overflow:auto;position:relative}
+.pop h3{margin:0 0 10px;font-size:18px;font-weight:500;padding-inline-end:40px}.pop .imgs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pop img{height:min(60vh,440px);width:auto;max-width:100%;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#fff}.pop .x{position:absolute;top:10px;inset-inline-end:10px;min-height:36px;padding:0 12px}
+.pop .more{display:inline-block;margin-top:12px;color:var(--trem);font-size:15px}.ctl{min-height:32px}
+.ctls{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.ctls{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section><div class="band">
+<div class="top"><div class="btns"><button class="go" id="trig">הפעלת אירוע</button><button id="snd" aria-pressed="true">צליל פועל</button><button id="rst">איפוס</button></div></div>
+<div class="main wide">
+<div class="mod dia"><span class="screw a"></span><span class="screw b"></span><svg id="dg" direction="ltr" viewBox="0 0 680 470" role="img" aria-label="תרשים הפאץ': שער ל-Maths ערוץ 1, יציאה מלאה ל-VCA, יציאה מוחלשת ל-Shape ול-Fold, שן מסור של VCO A לכניסת Strike">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<g fill="none" stroke="var(--mute)" stroke-width="1.2">
+<line x1="140" y1="52" x2="186" y2="52" marker-end="url(#ar)"/>
+<line x1="146" y1="270" x2="236" y2="270" marker-end="url(#ar)"/>
+<line x1="440" y1="270" x2="496" y2="270" marker-end="url(#ar)"/>
+<line x1="555" y1="270" x2="640" y2="270" marker-end="url(#ar)"/>
+</g>
+<path d="M374 400H405V304" fill="none" stroke="var(--trem)" stroke-width="1.8" marker-end="url(#ar)"/>
+<path d="M360 54H515V242" fill="none" stroke="var(--env)" stroke-width="1.8" marker-end="url(#ar)"/>
+<g fill="none" stroke="var(--env)" stroke-width="1.8" stroke-dasharray="5 4">
+<path d="M275 78V237" marker-end="url(#ar)"/>
+<path d="M275 150H405V237" marker-end="url(#ar)"/>
+</g>
+<circle cx="275" cy="150" r="4" fill="var(--env)"/>
+<text x="521" y="150" fill="var(--env)" font-size="12">Ch1 F out</text>
+<text x="521" y="166" fill="var(--env)" font-size="12">to VCA CV in</text>
+<text x="281" y="200" fill="var(--env)" font-size="12">to Shape CV in</text>
+<text x="411" y="200" fill="var(--env)" font-size="12">to Fold CV in</text>
+<text x="411" y="372" fill="var(--trem)" font-size="12">to Strike in</text>
+<g class="lk" data-part="brains"><title>תמונה מהמודול</title><rect x="20" y="30" width="120" height="44" rx="5" fill="var(--bg)" stroke="var(--ink)"/><text class="h" x="80" y="50" text-anchor="middle">שער</text><text class="e" x="80" y="66" text-anchor="middle">Brains · T-Gate</text><circle cx="129" cy="42" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="129" y="46" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
+<g class="lk" data-part="m1"><title>תמונה מהמודול</title><rect x="190" y="30" width="170" height="48" rx="5" fill="var(--env)"/><rect id="bar" x="190" y="74" width="0" height="4" fill="#fff" opacity=".8"/>
+<text x="275" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">מעטפת</text><text x="275" y="67" text-anchor="middle" fill="#fff" font-size="12">Maths ch1</text><circle cx="348" cy="42" r="7.5" fill="none" stroke="#fff" stroke-width="1.3"/><text x="348" y="46" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">?</text></g>
+<g class="lk" data-part="vcob"><title>תמונה מהמודול</title><circle cx="110" cy="270" r="36" fill="var(--bg)" stroke="var(--mute)"/><text class="h" x="110" y="275" text-anchor="middle">מתנד 2</text><circle cx="138" cy="242" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="138" y="246" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
+<text class="e" x="110" y="322" text-anchor="middle">DPO 2 · VCO B</text>
+<text id="fbT" x="110" y="340" text-anchor="middle" direction="rtl" fill="var(--mute)" font-size="13">110 הרץ</text>
+<rect x="236" y="232" width="204" height="76" rx="6" fill="none" stroke="var(--vol)" stroke-width="1.2"/>
+<text class="e" x="338" y="226" text-anchor="middle">Final</text>
+<g class="lk" data-part="shape"><title>תמונה מהמודול</title><rect id="rS" x="242" y="240" width="62" height="60" rx="4" fill="var(--vol)"/><text x="273" y="262" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Shape</text><text id="vS" x="273" y="284" text-anchor="middle" fill="#fff" font-size="12">0%</text></g>
+<g class="lk" data-part="angle"><title>תמונה מהמודול</title><rect x="308" y="240" width="62" height="60" rx="4" fill="var(--vol)" fill-opacity=".55"/><text x="339" y="262" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Angle</text><text id="vA" x="339" y="284" text-anchor="middle" fill="#fff" font-size="12">50%</text></g>
+<g class="lk" data-part="fold"><title>תמונה מהמודול</title><rect id="rF" x="374" y="240" width="62" height="60" rx="4" fill="var(--vol)"/><text x="405" y="262" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Fold</text><text id="vF" x="405" y="284" text-anchor="middle" fill="#fff" font-size="12">0%</text></g>
+<g class="lk" data-part="vcoa"><title>תמונה מהמודול</title><circle cx="340" cy="400" r="34" fill="var(--bg)" stroke="var(--mute)"/><text class="h" x="340" y="396" text-anchor="middle">מתנד 1</text><text class="e" x="340" y="412" text-anchor="middle">מצב נמוך</text><circle cx="366" cy="374" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="366" y="378" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
+<path d="M286 446l14-12v12l14-12v12" fill="none" stroke="var(--trem)" stroke-width="1.6"/>
+<text class="e" x="340" y="458" text-anchor="middle">DPO 1 · Saw</text>
+<text id="faT" x="252" y="404" text-anchor="middle" direction="rtl" fill="var(--trem)" font-size="13">3.0 הרץ</text>
+<polygon id="tV" points="500,240 500,300 555,270" fill="var(--vol)" stroke="var(--vol)"/>
+<text class="l" x="527" y="322" text-anchor="middle">VCA 1</text>
+<text class="l" x="620" y="256" text-anchor="middle">To Mixer</text>
+<line x1="30" y1="452" x2="54" y2="452" stroke="var(--env)" stroke-width="1.8"/><text class="l" x="60" y="456">Ch1 F out</text>
+<line x1="140" y1="452" x2="164" y2="452" stroke="var(--env)" stroke-width="1.8" stroke-dasharray="5 4"/><text class="l" x="170" y="456">Ch1 out</text>
+</svg></div>
+<div class="mod"><span class="screw a"></span><span class="screw b"></span><h2>ציר זמן</h2><div class="scope"><canvas id="scope"></canvas></div>
+<div class="read"><div><span>מעטפת</span><b id="r1">0.00</b></div><div><span>Shape</span><b id="r2">0%</b></div><div><span>Fold</span><b id="r3">0%</b></div></div></div>
+</div>
+<div class="mod ctls"><span class="screw a"></span><span class="screw b"></span><div class="ctl"><label for="kA">זמן עלייה</label><input id="kA" type="range" min="0" max="60" step="0.1" value="0"><output id="okA">0.00 ש׳</output></div><div class="ctl"><label for="kF">זמן ירידה</label><input id="kF" type="range" min="0.2" max="60" step="0.1" value="4"><output id="okF">4.00 ש׳</output></div><div class="ctl"><label for="kFa">קצב מתנד 1</label><input id="kFa" type="range" min="0.2" max="30" step="0.1" value="3"><output id="okFa">3.0 הרץ</output></div><div class="ctl"><label for="kFb">גובה מתנד 2</label><input id="kFb" type="range" min="55" max="440" step="1" value="110"><output id="okFb">110 הרץ</output></div><div class="ctl"><label for="kS">Shape</label><input id="kS" type="range" min="0" max="1" step="0.01" value="1"><output id="okS">100%</output></div><div class="ctl"><label for="kSc">Shape CV</label><input id="kSc" type="range" min="0" max="1" step="0.01" value="1"><output id="okSc">100%</output></div><div class="ctl"><label for="kFo">Fold</label><input id="kFo" type="range" min="0" max="1" step="0.01" value="1"><output id="okFo">100%</output></div><div class="ctl"><label for="kFc">Fold CV</label><input id="kFc" type="range" min="0" max="1" step="0.01" value="1"><output id="okFc">100%</output></div><div class="ctl"><label for="kAn">Angle</label><input id="kAn" type="range" min="0" max="1" step="0.01" value="0.5"><output id="okAn">50%</output></div></div>
+</div></section>
+<div id="pop" class="pop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="popT"><button class="x" id="popX" aria-label="סגירה">✕</button><h3 id="popT"></h3><div class="imgs" id="popI"></div><a class="more" id="popL" target="_blank" rel="noopener">להסבר המלא</a></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+let ctx=null,master=null,sound=true,t0=null,fired=false,last=performance.now()/1000,hist=[];
+function now(){return performance.now()/1000}
+function set(p,v){if(ctx)p.setTargetAtTime(v,ctx.currentTime,.015)}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function ad(d,A,F){if(d==null||d<0)return 0;if(d<A)return d/A;return Math.max(0,1-(d-A)/F)}
+const cv=$('scope'),cx=cv.getContext('2d');
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(fit).observe(cv);
+function lab(t,x,y){cx.font='12px Rubik,sans-serif';const w=cx.measureText(t).width;cx.fillStyle='rgba(8,17,13,.85)';cx.fillRect(x-w-5,y-12,w+10,17);cx.fillStyle='rgba(124,245,173,.9)';cx.textAlign='right';cx.fillText(t,x,y)}
+function sep(y,W){cx.strokeStyle='rgba(124,245,173,.15)';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+function path(pts,f,col,w,dash){cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(dash||[]);cx.beginPath();pts.forEach((p,i)=>{const y=f(p);i?cx.lineTo(p.x,y):cx.moveTo(p.x,y)});cx.stroke();cx.setLineDash([])}
+function band(pts,lo,hi,col){cx.beginPath();pts.forEach((p,i)=>{const y=hi(p);i?cx.lineTo(p.x,y):cx.moveTo(p.x,y)});for(let i=pts.length-1;i>=0;i--)cx.lineTo(pts[i].x,lo(pts[i]));cx.closePath();cx.fillStyle=col;cx.fill()}
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'צליל פועל':'צליל כבוי';if(master)set(master.gain,sound?.35:0)};
+function bindCtl(list,S,DEF,cb){for(const[id,k,f]of list)$(id).oninput=e=>{S[k]=+e.target.value;$('o'+id).textContent=f(S[k]);cb&&cb()};
+  return ()=>{for(const[id,k]of list){const el=$(id);el.value=DEF[k];el.dispatchEvent(new Event('input'))}}}
+
+const S={A:0,F:4,fa:3,fb:110,sh:1,shc:1,fo:1,foc:1,an:.5},D={...S};
+const sec=v=>v.toFixed(2)+' ש׳',pc=v=>Math.round(v*100)+'%';
+const reset=bindCtl([['kA','A',sec],['kF','F',sec],['kFa','fa',v=>v.toFixed(1)+' הרץ'],['kFb','fb',v=>Math.round(v)+' הרץ'],['kS','sh',pc],['kSc','shc',pc],['kFo','fo',pc],['kFc','foc',pc],['kAn','an',pc]],S,D);
+$('rst').onclick=reset;
+const TAU=.12;let curE=0;
+function shapeW(p,s){const x=2*Math.PI*p,sn=Math.sin(x);
+  if(s<=.5){const k=14*(s/.5)**2;const sp=sn*Math.pow(Math.abs(sn),k);const am=1-.55*Math.exp(-(((s-.5)/.1)**2));return sp*am}
+  const u=(s-.5)/.5,sp=-sn*Math.pow(Math.abs(sn),14),tri=1-4*Math.abs(((p+.25)%1)-.5),gl=tri+.35*Math.sin(3*x)*Math.sign(tri);const am=1-.55*Math.exp(-(((s-.5)/.1)**2));return((1-u)*sp+u*gl*.85)*am}
+function finalW(p,s,a,f){const pw=(p+(a-.5)*.25*Math.sin(2*Math.PI*p)+1)%1;let y=shapeW(pw,s);y+=(a-.5)*.6;
+  if(f<.3)return y*(f/.3)*.9;const g=1+(f-.3)/.7*5;return Math.sin(Math.PI/2*g*y)}
+const tot=(p,c,e)=>Math.min(1,.5*p+.5*c*e);
+let ctxSP=null,stA=0,stP=0,stV=0;
+function audio(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=sound?.35:0;master.connect(ctx.destination);
+  const sr=ctx.sampleRate,sp=ctx.createScriptProcessor(1024,0,1);let pa=0,pb=0,stk=0,prev=0,e=0;
+  sp.onaudioprocess=ev=>{const o=ev.outputBuffer.getChannelData(0),dec=Math.exp(-1/(TAU*sr));
+    for(let n=0;n<o.length;n++){const d=t0==null?null:(now()-0)-t0;pa=(pa+S.fa/sr)%1;if(prev<.3&&pa>=.3)stk=1;else stk*=dec;prev=pa;
+      e+=(curE-e)*.002;const s=tot(S.sh,S.shc,e),f=Math.max(tot(S.fo,S.foc,e),stk);pb=(pb+S.fb/sr)%1;o[n]=finalW(pb,s,S.an,f)*e*.6}};
+  sp.connect(master)}
+$('trig').onclick=()=>{audio();if(ctx)ctx.resume().catch(()=>{});t0=now();fired=true;hist=[]};
+function win(){return Math.max(8,S.A+S.F+1)}
+function step(E,dt,st){let p=st.p+S.fa*dt,k=st.k;const n=Math.floor(p);p-=n;if(n>0){k=Math.exp(-(p/S.fa)/TAU)}else k*=Math.exp(-dt/TAU);
+  const s=tot(S.sh,S.shc,E),f0=tot(S.fo,S.foc,E),fast=S.fa*dt>.45;return{E,saw:p,stk:fast?1:k,s,f:Math.max(f0,fast?1:k),f0,p,k}}
+function preview(){const out=[],W=win(),N=600,dt=W/N;let st={p:0,k:0};for(let i=0;i<=N;i++){const d=i*dt-.5,E=ad(d,S.A,S.F);st=step(E,dt,st);out.push({...st,x:i/N})}return out}
+function draw(t,cur){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cx.clearRect(0,0,W,H);
+  const WN=win(),pts=(fired?hist.map(h=>({...h,x:1-(t-h.t)/WN})):preview()).map(p=>({...p,x:p.x*W}));
+  const n=5,lh=H/n;for(let i=1;i<n;i++)sep(i*lh,W);cx.globalAlpha=fired?1:.5;
+  const L=(i,v)=>(i+1)*lh-4-v*(lh-22);
+  band(pts,p=>L(0,0),p=>L(0,p.E),'rgba(226,85,58,.3)');path(pts,p=>L(0,p.E),'#e2553a',2);
+  path(pts,p=>L(1,p.saw),'#9b90ff',1.4);band(pts,p=>L(1,0),p=>L(1,p.stk),'rgba(201,195,255,.35)');
+  band(pts,p=>L(2,0),p=>L(2,p.s),'rgba(22,154,120,.45)');path(pts,p=>L(2,p.s),'#1d9e75',1.8);
+  band(pts,p=>L(3,0),p=>L(3,p.f),'rgba(22,154,120,.45)');path(pts,p=>L(3,p.f0),'#7cf5ad',1.4,[4,3]);
+  cx.globalAlpha=1;const m=4.5*lh,a=lh/2-8;cx.strokeStyle='#7cf5ad';cx.lineWidth=1.6;cx.beginPath();
+  for(let i=0;i<=W;i++){const ph=(i/W*3)%1,y=m-finalW(ph,cur.s,S.an,cur.f)*cur.E*a;i?cx.lineTo(i,y):cx.moveTo(i,y)}cx.stroke();
+  lab('מעטפת · VCA',W-8,16);lab('גל שן המסור ומכות ה-Strike',W-8,lh+16);lab('Shape',W-8,2*lh+16);lab('Fold (מקווקו: בלי Strike)',W-8,3*lh+16);lab('Final · שלושה מחזורים עכשיו',W-8,4*lh+16);
+  if(!fired){cx.fillStyle='rgba(124,245,173,.85)';cx.font='13px Rubik,sans-serif';cx.textAlign='center';cx.fillText('תצוגה מקדימה – לחצו „הפעלת אירוע”',W/2,lh-6)}}
+let st={p:0,k:0};
+function tick(){const t=now(),dt=Math.min(.1,t-last);last=t;const d=t0==null?null:t-t0,E=ad(d,S.A,S.F);curE=E;st=step(E,dt,st);
+  if(fired){hist.push({t,...st});const WN=win();while(hist.length&&t-hist[0].t>WN+.2)hist.shift()}
+  $('bar').setAttribute('width',170*E);$('tV').setAttribute('fill-opacity',.15+.85*E);$('rS').setAttribute('fill-opacity',.3+.7*st.s);$('rF').setAttribute('fill-opacity',.3+.7*st.f);
+  $('vS').textContent=pc(st.s);$('vF').textContent=pc(st.f);$('vA').textContent=pc(S.an);$('faT').textContent=S.fa.toFixed(1)+' הרץ';$('fbT').textContent=Math.round(S.fb)+' הרץ';
+  $('r1').textContent=E.toFixed(2);$('r2').textContent=pc(st.s);$('r3').textContent=pc(st.f);draw(t,st);requestAnimationFrame(tick)}
+const U='https://golkit1.github.io/interactive-electronics-studies/';
+const PARTS={brains:{t:'Brains · T-Gate',i:['img/brains.png']},m1:{t:'Maths · Ch1',i:['img/maths_ch1.png']},vcoa:{t:'DPO · VCO A',i:['img/dpo_fm_vcoa.jpg']},vcob:{t:'DPO · VCO B',i:['img/dpo_fm_vcob.jpg']},
+ shape:{t:'Shape',i:['img/dpo_shape.png'],l:U+'dpo-final-circuit.html'},angle:{t:'Angle',i:['img/dpo_angle.png'],l:U+'dpo-final-circuit.html'},fold:{t:'Fold · Strike',i:['img/dpo_fold.png'],l:U+'dpo-final-circuit.html'}};
+function openPart(k){const p=PARTS[k];if(!p)return;$('popT').textContent=p.t;const box=$('popI');box.innerHTML='';for(const src of p.i){const im=new Image();im.src=src;im.alt=p.t;box.appendChild(im)}
+  const L=$('popL');if(p.l){L.href=p.l;L.style.display=''}else L.style.display='none';$('pop').hidden=false;$('popX').focus()}
+function closePop(){$('pop').hidden=true}
+for(const el of document.querySelectorAll('#dg .lk'))el.addEventListener('click',()=>openPart(el.dataset.part));
+$('popX').onclick=closePop;$('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+requestAnimationFrame(()=>{fit();tick()});
+
+}
+</script>
+</body>
+</html>
