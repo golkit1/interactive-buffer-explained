@@ -213,12 +213,12 @@ function template(){const out=[],W=win(),N=700;let ph=0,v=0;for(let i=0;i<=N;i++
   ph=(ph+x.rate*W/N)%1;const sa=Math.sin(2*Math.PI*ph);v+=(e1-v)*(e1>v?.9:.1);out.push({x:i/N,vac:v,fm:S.fmK*e1*sa,fmE:S.fmK*e1,sa,sh:x.sh,e4})}return out}
 const LANES=[['VCA','vac','#e2553a','fill'],['FM Bus','fm','#9b90ff','wave'],['מתנד 1','sa','#c9c3ff','wave'],['עיצוב','sh','#169a78','fill'],['גובה מתנד 2','e4','#e0a43c','fill']];
 function draw(t){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cx.clearRect(0,0,W,H);
-  const n=LANES.length,lh=H/n,WN=win();
+  const LN=S.mode==='add'?LANES:LANES.slice(0,4),n=LN.length,lh=H/n,WN=win();
   const pts=fired?hist.map(h=>({...h,x:1-(t-h.t)/WN})):template();
   cx.globalAlpha=fired?1:.5;
-  LANES.forEach(([lab,k,col,kind],i)=>{const top=i*lh,mid=top+lh/2,bot=top+lh-4,hh=lh-14;
+  LN.forEach(([lab,k,col,kind],i)=>{const top=i*lh,mid=top+lh/2,bot=top+lh-4,hh=lh-14;
     cx.strokeStyle='rgba(124,245,173,.12)';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,top+lh);cx.lineTo(W,top+lh);cx.stroke();
-    const dim=k==='e4'&&S.mode!=='add';if(dim){cx.fillStyle='rgba(124,245,173,.35)';cx.font='12px Rubik,sans-serif';cx.textAlign='right';cx.fillText(lab+' – רק בשלב 2',W-8,mid+4);return}
+    
     if(pts.length<2)return;
     if(kind==='fill'){cx.beginPath();cx.moveTo(pts[0].x*W,bot);pts.forEach(p=>cx.lineTo(p.x*W,bot-p[k]*hh));cx.lineTo(pts[pts.length-1].x*W,bot);cx.closePath();cx.fillStyle=col+'55';cx.fill();
       cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();pts.forEach((p,j)=>{const y=bot-p[k]*hh;j?cx.lineTo(p.x*W,y):cx.moveTo(p.x*W,y)});cx.stroke()}
