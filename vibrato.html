@@ -135,7 +135,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <div class="mod"><span class="screw a"></span><span class="screw b"></span>
 <h2>ציר זמן – מעטפות וגובה</h2>
 <div class="scope"><canvas id="vscope"></canvas></div>
-<div class="legend"><span><i style="background:var(--env)"></i>מעטפת עוצמה</span><span id="vLegE2"><i style="background:#c9c3ff"></i>מעטפת 2</span><span><i style="background:var(--ph)"></i>סטיית הגובה</span><span><i style="background:#9b90ff"></i>עומק הוויברטו</span></div>
+<div class="legend"><span><i style="background:var(--env)"></i>מעטפת עוצמה</span><span id="vLegE2"><i style="background:#c9c3ff"></i>מעטפת 2</span><span><i style="background:var(--ph)"></i>סטיית התדר וגל השמע</span><span><i style="background:#9b90ff"></i>עומק הוויברטו</span></div>
 <div class="read">
 <div><span>עוצמה</span><b id="vRE">0.00</b></div>
 <div><span>סטיית תדר</span><b id="vRD">0 הרץ</b></div>
@@ -211,13 +211,23 @@ function sizeV(){fit(vc,vx)}
 const roV=new ResizeObserver(sizeV);roV.observe(vc);
 function vTemplate(){const out=[];for(let i=0;i<=600;i++){const t=i/600*WIN,d=t-.5;const[e1,raw]=onRaw(d);
   const e2=d<0?0:depthOf(e1,raw);out.push({e1,e2,raw,p:e2*Math.sin(2*Math.PI*Vs.rate*t)})}return out}
+function lab(txt,x,y){vx.font='12px Rubik,sans-serif';const w=vx.measureText(txt).width;vx.fillStyle='rgba(8,17,13,.85)';vx.fillRect(x-w-5,y-12,w+10,17);vx.fillStyle='rgba(124,245,173,.9)';vx.textAlign='right';vx.fillText(txt,x,y)}
+function drawWave(t,W,H){
+  const top=H*.66,mid=H*.83,amp=H*.14,SPAN=.6;
+  vx.strokeStyle='rgba(124,245,173,.35)';vx.lineWidth=1;vx.beginPath();vx.moveTo(0,top-6);vx.lineTo(W,top-6);vx.stroke();
+  if(!Vs.fired||vh.length<2){lab('גל השמע (מואט)',W-8,top+10);return}
+  let j=vh.length-1;vx.strokeStyle=css('--ph');vx.lineWidth=1.6;vx.beginPath();let st=false;
+  for(let x=W;x>=0;x-=1){const tt=t-SPAN*(1-x/W);while(j>0&&vh[j-1].t>tt)j--;if(j<1||vh[j-1].t>tt){st=false;continue}
+    const a=vh[j-1],b=vh[j],f=(tt-a.t)/Math.max(1e-6,b.t-a.t),ph=a.vph+(b.vph-a.vph)*f,e=a.e1+(b.e1-a.e1)*f;
+    const y=mid-e*amp*Math.sin(2*Math.PI*ph);st?vx.lineTo(x,y):(vx.moveTo(x,y),st=true)}
+  vx.stroke();lab('גל השמע (מואט)',W-8,top+10)}
 function drawV(t){
   const W=vc.clientWidth,H=vc.clientHeight;if(!W)return;
   vx.clearRect(0,0,W,H);grid(vx,W,H);
   const pts=Vs.fired?vh.map(h=>({x:W*(1-(t-h.t)/WIN),...h})):vTemplate().map((h,i,a)=>({x:W*i/(a.length-1),...h}));
   if(pts.length<2)return;
   vx.globalAlpha=Vs.fired?1:.45;
-  const lt=10,lb=H*.34,mid=H*.68,amp=H*.26,Y=v=>lb-v*(lb-lt);
+  const lt=10,lb=H*.28,mid=H*.47,amp=H*.14,Y=v=>lb-v*(lb-lt);
   const line=(f,st,w,dash)=>{vx.strokeStyle=st;vx.lineWidth=w;vx.setLineDash(dash||[]);vx.beginPath();pts.forEach((p,i)=>{const y=f(p);i?vx.lineTo(p.x,y):vx.moveTo(p.x,y)});vx.stroke();vx.setLineDash([])};
   vx.beginPath();vx.moveTo(pts[0].x,lb);pts.forEach(p=>vx.lineTo(p.x,Y(p.e1)));vx.lineTo(pts[pts.length-1].x,lb);vx.closePath();vx.fillStyle='rgba(226,85,58,.3)';vx.fill();
   line(p=>Y(p.e1),css('--env'),2);
@@ -227,14 +237,15 @@ function drawV(t){
   vx.strokeStyle=css('--ph');vx.lineWidth=1.8;vx.beginPath();let st=false;
   pts.forEach(p=>{const y=mid-p.p*amp;if(p.e1<.001){st=false;return}st?vx.lineTo(p.x,y):(vx.moveTo(p.x,y),st=true)});vx.stroke();
   vx.globalAlpha=1;vx.fillStyle='rgba(124,245,173,.7)';vx.font='12px Rubik,sans-serif';vx.textAlign='right';
-  vx.fillText('מעטפות',W-8,22);vx.fillText('גובה',W-8,H-8);
+  lab('מעטפות',W-8,22);lab('סטיית התדר',W-8,lb+18);drawWave(t,W,H);
   if(!Vs.fired){vx.textAlign='center';vx.font='14px Rubik,sans-serif';vx.fillText('תצוגה מקדימה של אירוע – לחצו „הפעלת אירוע”',W/2,lb+18)}
 }
 function tickV(t,dt){
   Vs.ph=(Vs.ph+2*Math.PI*Vs.rate*dt)%(2*Math.PI);
   const[e1,e2,raw]=vAt(t),hz=Vs.depth*e2,p=e2*Math.sin(Vs.ph);
   if(ctx){set(V.vol.gain,e1*(Vs.saw?.55:1));set(V.dev.gain,hz)}
-  if(Vs.fired){vh.push({t,e1,e2,raw,p});while(vh.length&&t-vh[0].t>WIN+.2)vh.shift()}
+  Vs.vph=((Vs.vph||0)+40*(1+Math.min(.8,.06*Vs.depth)*p)*dt)%1e6;
+  if(Vs.fired){vh.push({t,e1,e2,raw,p,vph:Vs.vph});while(vh.length&&t-vh[0].t>WIN+.2)vh.shift()}
   if(tab!=='vib')return;
   const stg=vStage(t,e1,e2,raw),cents=1200*Math.log2((Vs.f+hz)/Vs.f);
   $('vE1t').textContent=e1.toFixed(2);$('vE2t').textContent=raw.toFixed(2);
