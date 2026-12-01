@@ -123,8 +123,8 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <circle cx="300" cy="100" r="4" fill="var(--env)"/><circle cx="195" cy="100" r="4" fill="var(--env)"/>
 <text x="306" y="92" fill="var(--env)" font-size="12" font-weight="500">Ch1 F out</text>
 <text x="101" y="200" fill="var(--env)" font-size="12">to Exp in</text>
-<rect x="20" y="30" width="110" height="44" rx="5" fill="var(--bg)" stroke="var(--ink)"/>
-<text class="h" x="75" y="50" text-anchor="middle">שער</text><text class="e" x="75" y="66" text-anchor="middle">Brain T gate</text>
+<g class="lk" data-part="brains"><title>תמונה מהמודול</title><rect x="20" y="30" width="110" height="44" rx="5" fill="var(--bg)" stroke="var(--ink)"/>
+<text class="h" x="75" y="50" text-anchor="middle">שער</text><text class="e" x="75" y="66" text-anchor="middle">Brains · T-Gate</text><circle cx="119" cy="42" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="119" y="46" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
 <g class="lk" data-part="m1"><title>תמונה מהמודול</title><rect x="180" y="30" width="170" height="48" rx="5" fill="var(--env)"/>
 <rect id="eBar1" x="180" y="74" width="0" height="4" fill="#fff" opacity=".8"/>
 <text x="265" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">מעטפת 1</text><text x="265" y="67" text-anchor="middle" fill="#fff" font-size="12">Maths ch1</text><circle cx="338" cy="42" r="7.5" fill="none" stroke="#fff" stroke-width="1.3"/><text x="338" y="46" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">?</text></g>
@@ -248,7 +248,7 @@ function tick(){const t=now(),dt=Math.min(.1,t-last);last=t;
 const U='https://golkit1.github.io/interactive-electronics-studies/';
 const PARTS={vcoa:{t:'DPO · VCO A',i:['img/dpo_fm_vcoa.jpg']},vcob:{t:'DPO · VCO B',i:['img/dpo_fm_vcob.jpg']},
  fm:{t:'FM Bus Index',i:['img/dpo_fm_bus.jpg'],l:U+'dpo-fm-bus.html'},mod:{t:'Mod Bus Index',i:['img/dpo_modbus.png'],l:U+'dpo-mod-bus.html'},
- m1:{t:'Maths · Ch1',i:['img/maths_ch1.png']},m4:{t:'Maths · Ch4',i:['img/maths_ch4.png']},opto:{t:'Optomix · Ch1',i:['img/optomix_ch1.png']},
+ brains:{t:'Brains · T-Gate',i:['img/brains.png']},m1:{t:'Maths · Ch1',i:['img/maths_ch1.png']},m4:{t:'Maths · Ch4',i:['img/maths_ch4.png']},opto:{t:'Optomix · Ch1',i:['img/optomix_ch1.png']},
  final:{t:'Final · Shape · Angle · Fold',i:['img/dpo_shape.png','img/dpo_angle.png','img/dpo_fold.png'],l:U+'dpo-final-circuit.html'}};
 function openPart(k){const p=PARTS[k];if(!p)return;$('popT').textContent=p.t;const box=$('popI');box.innerHTML='';
   for(const src of p.i){const im=new Image();im.src=src;im.alt=p.t;box.appendChild(im)}
