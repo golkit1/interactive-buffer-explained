@@ -306,11 +306,11 @@ function drawGrid(L,el){
 
 function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>x!==n);
   const yrs=a.y0?(a.y1&&a.y1!==a.y0?`${a.y0}–${a.y1}`:a.y0):'לא צוין';
-  const yt=a.yt?`https://www.youtube.com/watch?v=${a.yt}&list=${PL}`:`https://www.youtube.com/results?search_query=${encodeURIComponent((a.a+' '+a.t).slice(0,90))}`;
+  const yt=a.yt?`https://www.youtube.com/watch?v=${a.yt}&list=${PL}`:`https://www.google.com/search?q=${encodeURIComponent((a.a+' '+a.t).slice(0,90))}`;
   const relw=(arr,fn)=>arr.filter(r=>BY[r]).map(r=>`<button type="button" data-n="${esc(r)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,30))}</button>${fn(r)?`<div class="why" dir="ltr" lang="en" style="text-align:left">“${esc(fn(r))}”</div>`:''}`).join('');
   const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
   drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
-  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש ביוטיוב'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
+  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש בגוגל'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
   <dl><dt>שנים</dt><dd><span dir="ltr">${yrs}</span></dd><dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
   ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
   ${a.x.length?`<dt>הקשר</dt><dd>${a.x.map(x=>CTX[x]).join(' · ')}</dd>`:''}${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
