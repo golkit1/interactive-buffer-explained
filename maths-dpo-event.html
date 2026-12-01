@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אירוע מורכב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: מעבדת סינתזה – ענייני, מדויק, מזמין לנסות
+   IDEA: לוח מודולים מאלומיניום עם צג אוסילוסקופ ירקרק
+   PICTURE: תרשים החיווט החי מעל צג שמצייר את המעטפת בזמן אמת
+   COLOUR AND TYPE: אלומיניום, דיו שחור, כבלים כתום־אלמוגי, סגול וטורקיז; רוביק
+   LAYOUT: כותרת, תרשים וצג ברוחב מלא, לוח בקרים מתחת, הסבר קצר בסוף */
+:root{color-scheme:light dark;--bg:light-dark(#e7e6e1,#141619);--panel:light-dark(#f4f3ef,#1d2024);--ink:light-dark(#17181a,#ecebe6);--mute:light-dark(#5d5f63,#9ea2a8);--line:light-dark(#c9c7bf,#33373d);--env:#e2553a;--trem:#6c5fd6;--vol:#169a78;--scr:#08110d;--ph:#7cf5ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.rack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.mod h2{font-size:15px;font-weight:500;margin:0 0 8px;color:var(--mute)}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--line);top:7px}
+.screw.a{left:7px}.screw.b{right:7px}
+#patch{width:100%;height:auto;display:block}
+.scope{background:var(--scr);border-radius:8px;position:relative;height:300px}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.read b{display:block;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;direction:rtl;text-align:right}
+.read span{font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--env);border-color:var(--env);color:#fff;font-weight:500}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--trem);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.ctl{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;min-height:44px}
+.ctl label{font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap;direction:rtl;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--env);height:28px}
+.warn{color:var(--env);font-size:14px;min-height:1.5em;margin:4px 0 0}
+.formula{direction:rtl;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px;margin-top:10px}
+.steps{margin:0;padding-inline-start:1.2em}.steps li{margin-bottom:6px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:4px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;font-size:17px;padding:0 20px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--env);font-weight:500}
+.tab[hidden]{display:none}
+.scope.sm{height:190px}
+@media(max-width:860px){.rack{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) 5em}.ctl input{grid-column:1/-1;grid-row:2}.read b{font-size:20px}.scope{height:230px}}
+.band{padding:14px max(2vw,12px)}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}.top .btns{margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.dia{display:flex;align-items:center}.dia svg{width:100%;max-height:calc(100vh - 360px);height:auto}
+.scope{height:calc(100vh - 470px);min-height:170px;max-height:380px}
+.mod{padding:10px 14px}.mod h2{margin:0 0 6px}
+.read{margin-top:6px}.read div{padding:5px 10px}.read b{font-size:20px}.legend{margin-top:5px}
+.ctls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.two{display:contents}
+.ctl{min-height:36px}
+@media(max-width:860px){.main,.ctls{grid-template-columns:minmax(0,1fr)}.scope{height:240px}.dia svg{max-height:none}}
+.main.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.dia{gap:14px}.book{margin:0;flex:0 0 36%;text-align:center}.book img{width:100%;max-height:calc(100vh - 400px);object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}.book figcaption{font-size:13px;color:var(--mute);margin-top:4px}.dia svg{flex:1 1 0;min-width:0}
+@media(max-width:860px){.dia{flex-direction:column}}
+.lanes{display:flex;flex-direction:column}
+#patchE text.l{fill:var(--mute);font-size:13px}
+#patchE text.h{fill:var(--ink);font-size:14px;font-weight:500}
+#patchE text.e{fill:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<section id="ev">
+<div class="band">
+<div class="top">
+<div class="btns" role="group" aria-label="שלב">
+<button id="em1" data-m="base" aria-pressed="true">1 · מעטפת אחת</button>
+<button id="em2" data-m="add" aria-pressed="false">2 · עם מעטפת 2</button>
+</div>
+<div class="btns">
+<button class="go" id="eTrig">הפעלת אירוע</button>
+<button id="eSnd" aria-pressed="true">צליל פועל</button>
+</div>
+</div>
+<div class="main wide">
+<div class="mod dia"><span class="screw a"></span><span class="screw b"></span>
+<svg id="patchE" direction="ltr" viewBox="0 0 680 525" role="img" aria-label="תרשים הפאץ': שער, מעטפת 1 לחמישה יעדים, ומעטפת 2 לגובה מתנד 2">
+<defs><marker id="arE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<g fill="none" stroke="var(--mute)" stroke-width="1.2">
+<path d="M131 300H150V240H176" marker-end="url(#arE)"/>
+<path d="M150 300V360H176" marker-end="url(#arE)"/>
+<line x1="225" y1="240" x2="282" y2="240" marker-end="url(#arE)"/>
+<line x1="354" y1="240" x2="381" y2="240" marker-end="url(#arE)"/>
+<path d="M225 360H470V266" marker-end="url(#arE)"/>
+<line x1="515" y1="240" x2="541" y2="240" marker-end="url(#arE)"/>
+<line x1="600" y1="240" x2="640" y2="240" marker-end="url(#arE)"/>
+<path d="M130 52H176" marker-end="url(#arE)"/>
+<path class="g4" d="M75 30V8H670V442H664" marker-end="url(#arE)"/>
+</g>
+<g fill="none" stroke="var(--env)" stroke-width="1.8">
+<path d="M300 30V20H560V216" marker-end="url(#arE)"/>
+<path d="M260 78V140H195V219" marker-end="url(#arE)"/>
+<path d="M190 78V100H40V430H195V381" marker-end="url(#arE)"/>
+</g>
+<g fill="none" stroke="var(--env)" stroke-width="1.8" stroke-dasharray="5 4">
+<path d="M350 54H440V214" marker-end="url(#arE)"/>
+<path d="M215 78V118H95V262" marker-end="url(#arE)"/>
+</g>
+<path class="g4" d="M520 442H320V368A8 8 0 0 1 320 352V278" fill="none" stroke="#BA7517" stroke-width="1.8" marker-end="url(#arE)"/>
+<rect x="20" y="30" width="110" height="44" rx="5" fill="var(--bg)" stroke="var(--ink)"/>
+<text class="h" x="75" y="50" text-anchor="middle">שער</text><text class="e" x="75" y="66" text-anchor="middle">Brain T gate</text>
+<rect x="180" y="30" width="170" height="48" rx="5" fill="var(--env)"/>
+<rect id="eBar1" x="180" y="74" width="0" height="4" fill="#fff" opacity=".8"/>
+<text x="265" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">מעטפת 1</text><text x="265" y="67" text-anchor="middle" fill="#fff" font-size="12">Maths ch1</text>
+<circle cx="95" cy="300" r="36" fill="var(--bg)" stroke="var(--mute)"/>
+<text class="h" x="95" y="296" text-anchor="middle">מתנד 1</text><text class="e" x="95" y="313" text-anchor="middle">מצב נמוך</text>
+<text class="e" x="95" y="350" text-anchor="middle">DPO 1</text>
+<text id="eRateT" x="95" y="368" text-anchor="middle" direction="rtl" fill="var(--trem)" font-size="13">0.8 הרץ</text>
+<polygon id="eFm" points="180,215 180,265 225,240" fill="var(--trem)" stroke="var(--trem)"/>
+<polygon id="eMod" points="180,335 180,385 225,360" fill="var(--trem)" stroke="var(--trem)"/>
+<text class="l" x="256" y="228" text-anchor="middle">אפיק התדר</text>
+<text class="l" x="262" y="378" text-anchor="middle">אפיק האפנון</text>
+<circle cx="320" cy="240" r="34" fill="var(--bg)" stroke="var(--mute)"/>
+<text class="h" x="320" y="245" text-anchor="middle">מתנד 2</text>
+<text class="e" x="360" y="196" text-anchor="middle">DPO 2</text>
+<text id="ePitchT" x="320" y="296" text-anchor="middle" direction="rtl" fill="#BA7517" font-size="13">110 הרץ</text>
+<rect id="eShape" x="385" y="218" width="130" height="44" rx="5" fill="var(--vol)"/>
+<text x="450" y="237" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">עיצוב · קיפול</text><text x="450" y="254" text-anchor="middle" fill="#fff" font-size="12">Final</text>
+<polygon id="eLpg" points="545,212 545,268 600,240" fill="var(--vol)" stroke="var(--vol)"/>
+<text class="l" x="572" y="292" text-anchor="middle">שער נשלט אור</text>
+<text class="e" x="572" y="308" text-anchor="middle">Optomix</text>
+<text class="l" x="625" y="226" text-anchor="middle">למערבל</text>
+<g class="g4">
+<rect x="520" y="420" width="140" height="44" rx="5" fill="#BA7517" fill-opacity=".18" stroke="#BA7517" stroke-dasharray="4 3"/>
+<rect id="eBar4" x="520" y="460" width="0" height="4" fill="#BA7517"/>
+<text class="h" x="590" y="440" text-anchor="middle">מעטפת 2</text><text class="e" x="590" y="456" text-anchor="middle">Maths ch4</text>
+</g>
+<line x1="40" y1="500" x2="64" y2="500" stroke="var(--env)" stroke-width="1.8"/><text class="l" x="70" y="504">יציאה מלאה</text>
+<line x1="170" y1="500" x2="194" y2="500" stroke="var(--env)" stroke-width="1.8" stroke-dasharray="5 4"/><text class="l" x="200" y="504">דרך מנחת 70%</text>
+<g class="g4"><line x1="310" y1="500" x2="334" y2="500" stroke="#BA7517" stroke-width="1.8"/><text class="l" x="340" y="504">מעטפת 2</text></g>
+</svg>
+</div>
+<div class="mod lanes"><span class="screw a"></span><span class="screw b"></span>
+<h2>ציר זמן – לאן הולכת כל מעטפת</h2>
+<div class="scope"><canvas id="escope"></canvas></div>
+<div class="read">
+<div><span>מעטפת 1</span><b id="rE1">0.00</b></div>
+<div><span>קצב מתנד 1</span><b id="rRate">0.8 הרץ</b></div>
+<div><span>גובה מתנד 2</span><b id="rPitch">110 הרץ</b></div>
+</div>
+</div>
+</div>
+<div class="mod ctls"><span class="screw a"></span><span class="screw b"></span>
+<div class="ctl"><label for="eT1">ירידה – מעטפת 1</label><input id="eT1" type="range" min="0.2" max="8" step="0.1" value="6"><output id="oeT1">6.00 ש׳</output></div>
+<div class="ctl"><label for="eFB">גובה מתנד 2</label><input id="eFB" type="range" min="55" max="440" step="1" value="110"><output id="oeFB">110 הרץ</output></div>
+<div class="ctl"><label for="eFA">קצב בסיס מתנד 1</label><input id="eFA" type="range" min="0.1" max="5" step="0.1" value="0.8"><output id="oeFA">0.8 הרץ</output></div>
+<div class="ctl"><label for="eFmK">עומק אפיק התדר</label><input id="eFmK" type="range" min="0" max="1" step="0.01" value="0.75"><output id="oeFmK">75%</output></div>
+<div id="eTwo" class="two">
+<div class="ctl"><label for="eR4">עלייה – מעטפת 2</label><input id="eR4" type="range" min="0.2" max="8" step="0.1" value="8"><output id="oeR4">8.00 ש׳</output></div>
+<div class="ctl"><label for="eF4">ירידה – מעטפת 2</label><input id="eF4" type="range" min="0.2" max="8" step="0.1" value="8"><output id="oeF4">8.00 ש׳</output></div>
+</div>
+</div>
+</div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={mode:'base',T1:6,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
+let ctx=null,node=null,master=null,sound=true,t0=null,fired=false,last=performance.now()/1000,phA=0,vac=0,hist=[];
+function makeDSP(sr){const st={t1:-1,t4:-1,pa:0,pb:0,v:0,l1:0,l2:0},PI=Math.PI;
+  return {trig(){st.t1=0;st.t4=0},run(o){for(let n=0;n<o.length;n++){let e1=0;if(st.t1>=0){e1=Math.max(0,1-st.t1/S.T1);st.t1+=1/sr;if(st.t1>S.T1)st.t1=-1}
+    let e4=0;if(st.t4>=0){const t=st.t4;e4=t<S.R4?t/S.R4:Math.max(0,1-(t-S.R4)/S.F4);st.t4+=1/sr;if(t>S.R4+S.F4)st.t4=-1}if(S.mode!=='add')e4=0;
+    const o70=.7*e1,fa=S.fA*Math.pow(2,.75*8*o70);st.pa=(st.pa+fa/sr)%1;const sa=Math.sin(2*PI*st.pa);
+    const idx=S.fmK*e1,oct=.3*8*.7*e4+.5*idx*sa;st.pb=(st.pb+S.fB*Math.pow(2,oct)/sr)%1;
+    const mb=Math.min(1,.75+.15*e1)*sa,ang=Math.min(.95,Math.max(.05,.5+.075*mb)),p=st.pb;
+    let y=p<ang?-1+2*p/ang:1-2*(p-ang)/(1-ang);const k=1+.85*o70*8;y=Math.tanh(k*y)/Math.tanh(k);
+    const fold=Math.max(0,.4+.375*mb);y=Math.sin(PI/2*(1+fold*4)*y);
+    const c=e1>st.v?1-Math.exp(-1/(.01*sr)):1-Math.exp(-1/(.12*sr));st.v+=(e1-st.v)*c;
+    const a=1-Math.exp(-2*PI*Math.min(60*Math.pow(2,7.5*st.v),sr*.45)/sr);st.l1+=a*(y-st.l1);st.l2+=a*(st.l1-st.l2);o[n]=st.l2*st.v*.35}}}}
+let dsp=null;
+function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  ctx=new AC();dsp=makeDSP(ctx.sampleRate);node=ctx.createScriptProcessor(1024,0,1);node.onaudioprocess=e=>dsp.run(e.outputBuffer.getChannelData(0));
+  master=ctx.createGain();master.gain.value=sound?1:0;node.connect(master);master.connect(ctx.destination)}
+function push(){}
+function now(){return performance.now()/1000}
+$('eTrig').onclick=()=>{init();if(ctx){ctx.resume().catch(()=>{});dsp.trig()}t0=now();fired=true};
+$('eSnd').onclick=()=>{sound=!sound;$('eSnd').setAttribute('aria-pressed',sound);$('eSnd').textContent=sound?'צליל פועל':'צליל כבוי';if(master)master.gain.setTargetAtTime(sound?1:0,ctx.currentTime,.02)};
+const CT=[['eT1','T1',v=>v.toFixed(2)+' ש׳'],['eFB','fB',v=>Math.round(v)+' הרץ'],['eFA','fA',v=>v.toFixed(1)+' הרץ'],['eFmK','fmK',v=>Math.round(v*100)+'%'],['eR4','R4',v=>v.toFixed(2)+' ש׳'],['eF4','F4',v=>v.toFixed(2)+' ש׳']];
+for(const[id,k,f]of CT)$(id).oninput=e=>{S[k]=+e.target.value;$('o'+id).textContent=f(S[k]);push()};
+const DEF={T1:6,fB:110,fA:.8,fmK:.75,R4:8,F4:8};
+function emode(m){S.mode=m;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  for(const[id,k]of CT){const el=$(id);el.value=DEF[k];el.dispatchEvent(new Event('input'))}
+  for(const g of document.querySelectorAll('.g4'))g.style.display=m==='add'?'':'none';$('eTwo').style.display=m==='add'?'':'none';push()}
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>emode(b.dataset.m);
+function env(d){const e1=d==null||d<0||d>S.T1?0:1-d/S.T1;let e4=0;if(S.mode==='add'&&d!=null&&d>=0){e4=d<S.R4?d/S.R4:Math.max(0,1-(d-S.R4)/S.F4)}return[e1,e4]}
+function vals(e1,e4,sa){const o70=.7*e1;return{rate:S.fA*Math.pow(2,.75*8*o70),fm:S.fmK*e1*sa,fmEnv:S.fmK*e1,sh:Math.min(1,.85*o70/.6),oct:.3*8*.7*e4}}
+const cv=$('escope'),cx=cv.getContext('2d');
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+function win(){return Math.max(8,S.T1+1,S.mode==='add'?S.R4+S.F4+1:0)}
+function template(){const out=[],W=win(),N=700;let ph=0,v=0;for(let i=0;i<=N;i++){const t=i/N*W,d=t-.5,[e1,e4]=env(d),x=vals(e1,e4,0);
+  ph=(ph+x.rate*W/N)%1;const sa=Math.sin(2*Math.PI*ph);v+=(e1-v)*(e1>v?.9:.1);out.push({x:i/N,vac:v,fm:S.fmK*e1*sa,fmE:S.fmK*e1,sa,sh:x.sh,e4})}return out}
+const LANES=[['שער נשלט אור','vac','#e2553a','fill'],['אפיק התדר','fm','#9b90ff','wave'],['מתנד 1','sa','#c9c3ff','wave'],['עיצוב','sh','#169a78','fill'],['גובה מתנד 2','e4','#e0a43c','fill']];
+function draw(t){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cx.clearRect(0,0,W,H);
+  const n=LANES.length,lh=H/n,WN=win();
+  const pts=fired?hist.map(h=>({...h,x:1-(t-h.t)/WN})):template();
+  cx.globalAlpha=fired?1:.5;
+  LANES.forEach(([lab,k,col,kind],i)=>{const top=i*lh,mid=top+lh/2,bot=top+lh-4,hh=lh-14;
+    cx.strokeStyle='rgba(124,245,173,.12)';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,top+lh);cx.lineTo(W,top+lh);cx.stroke();
+    const dim=k==='e4'&&S.mode!=='add';if(dim){cx.fillStyle='rgba(124,245,173,.35)';cx.font='12px Rubik,sans-serif';cx.textAlign='right';cx.fillText(lab+' – רק בשלב 2',W-8,mid+4);return}
+    if(pts.length<2)return;
+    if(kind==='fill'){cx.beginPath();cx.moveTo(pts[0].x*W,bot);pts.forEach(p=>cx.lineTo(p.x*W,bot-p[k]*hh));cx.lineTo(pts[pts.length-1].x*W,bot);cx.closePath();cx.fillStyle=col+'55';cx.fill();
+      cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();pts.forEach((p,j)=>{const y=bot-p[k]*hh;j?cx.lineTo(p.x*W,y):cx.moveTo(p.x*W,y)});cx.stroke()}
+    else{const a=hh/2;if(k==='fm'){cx.strokeStyle=col;cx.setLineDash([4,4]);cx.lineWidth=1;for(const s of[-1,1]){cx.beginPath();pts.forEach((p,j)=>{const y=mid-s*p.fmE*a;j?cx.lineTo(p.x*W,y):cx.moveTo(p.x*W,y)});cx.stroke()}cx.setLineDash([])}
+      cx.strokeStyle=col;cx.lineWidth=1.6;cx.beginPath();pts.forEach((p,j)=>{const y=mid-p[k]*a;j?cx.lineTo(p.x*W,y):cx.moveTo(p.x*W,y)});cx.stroke()}
+    cx.globalAlpha=1;cx.font='12px Rubik,sans-serif';const tw=cx.measureText(lab).width;cx.fillStyle='rgba(8,17,13,.85)';cx.fillRect(W-tw-14,top+2,tw+10,17);cx.fillStyle='rgba(124,245,173,.9)';cx.textAlign='right';cx.fillText(lab,W-9,top+14);cx.globalAlpha=fired?1:.5});
+  cx.globalAlpha=1;
+  if(!fired){cx.fillStyle='rgba(124,245,173,.8)';cx.font='13px Rubik,sans-serif';cx.textAlign='center';cx.fillText('תצוגה מקדימה – לחצו „הפעלת אירוע”',W/2,H-8)}}
+function tick(){const t=now(),dt=Math.min(.1,t-last);last=t;
+  const d=t0==null?null:t-t0,[e1,e4]=env(d),x0=vals(e1,e4,0);phA=(phA+x0.rate*dt)%1;const sa=Math.sin(2*Math.PI*phA);
+  vac+=(e1-vac)*(1-Math.exp(-dt/(e1>vac?.01:.12)));const x=vals(e1,e4,sa);
+  if(fired){hist.push({t,vac,fm:x.fm,fmE:x.fmEnv,sa,sh:x.sh,e4});const WN=win();while(hist.length&&t-hist[0].t>WN+.2)hist.shift()}
+  const pitch=S.fB*Math.pow(2,x.oct);
+  $('eBar1').setAttribute('width',170*e1);$('eBar4').setAttribute('width',140*e4);
+  $('eRateT').textContent=x.rate.toFixed(1)+' הרץ';$('ePitchT').textContent=Math.round(pitch)+' הרץ';
+  $('eFm').setAttribute('fill-opacity',.15+.85*Math.min(1,x.fmEnv/.75));$('eMod').setAttribute('fill-opacity',.15+.85*Math.min(1,(.75+.15*e1)));
+  $('eLpg').setAttribute('fill-opacity',.15+.85*vac);$('eShape').setAttribute('fill-opacity',.35+.65*x.sh);
+  $('rE1').textContent=e1.toFixed(2);$('rRate').textContent=x.rate.toFixed(1)+' הרץ';$('rPitch').textContent=Math.round(pitch)+' הרץ';
+  draw(t);requestAnimationFrame(tick)}
+emode('base');requestAnimationFrame(()=>{fit();tick()});
+}
+</script>
+</body>
+</html>
