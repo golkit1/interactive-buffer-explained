@@ -71,7 +71,12 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 #patchE text.h{fill:var(--ink);font-size:14px;font-weight:500}
 #patchE text.e{fill:var(--mute);font-size:12px}
 .doclink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}.doclink:hover{border-color:var(--ink)}
-#patchE a.lk{cursor:pointer}#patchE a.lk:hover text.l{text-decoration:underline}#patchE a.lk:hover circle{stroke-width:2.2}
+#patchE .lk{cursor:pointer}#patchE .lk:hover text.l{text-decoration:underline}#patchE g.lk:hover circle{stroke-width:2.2}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}.pop[hidden]{display:none}
+.pop .card{background:var(--panel);border-radius:12px;padding:16px 18px;max-width:min(900px,96vw);max-height:94vh;overflow:auto;position:relative}
+.pop h3{margin:0 0 10px;font-size:18px;font-weight:500;padding-inline-end:40px}.pop .imgs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pop img{height:min(48vh,360px);width:auto;max-width:100%;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#fff}.pop .x{position:absolute;top:10px;inset-inline-end:10px;min-height:36px;padding:0 12px}
+.pop .more{display:inline-block;margin-top:12px;color:var(--trem);font-size:15px}
 </style>
 </head>
 <body>
@@ -123,20 +128,20 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <rect x="180" y="30" width="170" height="48" rx="5" fill="var(--env)"/>
 <rect id="eBar1" x="180" y="74" width="0" height="4" fill="#fff" opacity=".8"/>
 <text x="265" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">מעטפת 1</text><text x="265" y="67" text-anchor="middle" fill="#fff" font-size="12">Maths ch1</text>
-<circle cx="95" cy="300" r="36" fill="var(--bg)" stroke="var(--mute)"/>
-<text class="h" x="95" y="296" text-anchor="middle">מתנד 1</text><text class="e" x="95" y="313" text-anchor="middle">מצב נמוך</text>
+<g class="lk" data-part="vcoa"><title>תמונה מהמודול</title><circle cx="95" cy="300" r="36" fill="var(--bg)" stroke="var(--mute)"/>
+<text class="h" x="95" y="296" text-anchor="middle">מתנד 1</text><text class="e" x="95" y="313" text-anchor="middle">מצב נמוך</text><circle cx="124" cy="272" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="124" y="276" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
 <text class="e" x="95" y="350" text-anchor="middle">DPO 1</text>
 <text id="eRateT" x="95" y="368" text-anchor="middle" direction="rtl" fill="var(--trem)" font-size="13">0.8 הרץ</text>
-<polygon id="eFm" points="180,215 180,265 225,240" fill="var(--trem)" stroke="var(--trem)"/>
-<polygon id="eMod" points="180,335 180,385 225,360" fill="var(--trem)" stroke="var(--trem)"/>
-<a class="lk" href="https://golkit1.github.io/interactive-electronics-studies/dpo-fm-bus.html" target="_blank" rel="noopener"><title>הסבר על FM Bus Index</title><text class="l" x="205" y="284" text-anchor="middle">FM Bus Index</text><circle cx="260" cy="280" r="7.5" fill="none" stroke="var(--trem)" stroke-width="1.3"/><text x="260" y="284" text-anchor="middle" fill="var(--trem)" font-size="11" font-weight="700">?</text></a>
-<a class="lk" href="https://golkit1.github.io/interactive-electronics-studies/dpo-mod-bus.html" target="_blank" rel="noopener"><title>הסבר על Mod Bus Index</title><text class="l" x="268" y="378" text-anchor="middle">Mod Bus Index</text><circle cx="328" cy="374" r="7.5" fill="none" stroke="var(--trem)" stroke-width="1.3"/><text x="328" y="378" text-anchor="middle" fill="var(--trem)" font-size="11" font-weight="700">?</text></a>
-<circle cx="320" cy="240" r="34" fill="var(--bg)" stroke="var(--mute)"/>
-<text class="h" x="320" y="245" text-anchor="middle">מתנד 2</text>
+<polygon id="eFm" class="lk" data-part="fm" points="180,215 180,265 225,240" fill="var(--trem)" stroke="var(--trem)"/>
+<polygon id="eMod" class="lk" data-part="mod" points="180,335 180,385 225,360" fill="var(--trem)" stroke="var(--trem)"/>
+<g class="lk" data-part="fm"><title>תמונה מהמודול</title><text class="l" x="205" y="284" text-anchor="middle">FM Bus Index</text><circle cx="260" cy="280" r="7.5" fill="none" stroke="var(--trem)" stroke-width="1.3"/><text x="260" y="284" text-anchor="middle" fill="var(--trem)" font-size="11" font-weight="700">?</text></g>
+<g class="lk" data-part="mod"><title>תמונה מהמודול</title><text class="l" x="268" y="378" text-anchor="middle">Mod Bus Index</text><circle cx="328" cy="374" r="7.5" fill="none" stroke="var(--trem)" stroke-width="1.3"/><text x="328" y="378" text-anchor="middle" fill="var(--trem)" font-size="11" font-weight="700">?</text></g>
+<g class="lk" data-part="vcob"><title>תמונה מהמודול</title><circle cx="320" cy="240" r="34" fill="var(--bg)" stroke="var(--mute)"/>
+<text class="h" x="320" y="245" text-anchor="middle">מתנד 2</text><circle cx="346" cy="214" r="7.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.3"/><text x="346" y="218" text-anchor="middle" fill="var(--mute)" font-size="11" font-weight="700">?</text></g>
 <text class="e" x="360" y="196" text-anchor="middle">DPO 2</text>
 <text id="ePitchT" x="320" y="296" text-anchor="middle" direction="rtl" fill="#BA7517" font-size="13">110 הרץ</text>
-<a class="lk" href="https://golkit1.github.io/interactive-electronics-studies/dpo-final-circuit.html" target="_blank" rel="noopener"><title>הסבר על מעגל ה-Final</title><rect id="eShape" x="385" y="218" width="130" height="44" rx="5" fill="var(--vol)"/>
-<text x="450" y="237" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">עיצוב · קיפול</text><text x="450" y="254" text-anchor="middle" fill="#fff" font-size="12">Final</text><circle cx="505" cy="229" r="7.5" fill="none" stroke="#fff" stroke-width="1.3"/><text x="505" y="233" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">?</text></a>
+<g class="lk" data-part="final"><title>תמונה מהמודול</title><rect id="eShape" x="385" y="218" width="130" height="44" rx="5" fill="var(--vol)"/>
+<text x="450" y="237" text-anchor="middle" fill="#fff" font-size="14" font-weight="500">עיצוב · קיפול</text><text x="450" y="254" text-anchor="middle" fill="#fff" font-size="12">Final</text><circle cx="505" cy="229" r="7.5" fill="none" stroke="#fff" stroke-width="1.3"/><text x="505" y="233" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">?</text></g>
 <polygon id="eLpg" points="545,212 545,268 600,240" fill="var(--vol)" stroke="var(--vol)"/>
 <text class="l" x="572" y="292" text-anchor="middle">VCA</text>
 <text class="e" x="572" y="308" text-anchor="middle">Optomix</text>
@@ -174,6 +179,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 </div>
 </div>
 </section>
+<div id="pop" class="pop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="popT"><button class="x" id="popX" aria-label="סגירה">✕</button><h3 id="popT"></h3><div class="imgs" id="popI"></div><a class="more" id="popL" target="_blank" rel="noopener">להסבר המלא</a></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -239,6 +245,16 @@ function tick(){const t=now(),dt=Math.min(.1,t-last);last=t;
   $('eLpg').setAttribute('fill-opacity',.15+.85*vac);$('eShape').setAttribute('fill-opacity',.35+.65*x.sh);
   $('rE1').textContent=e1.toFixed(2);$('rRate').textContent=x.rate.toFixed(1)+' הרץ';$('rPitch').textContent=Math.round(pitch)+' הרץ';
   draw(t);requestAnimationFrame(tick)}
+const U='https://golkit1.github.io/interactive-electronics-studies/';
+const PARTS={vcoa:{t:'DPO · VCO A',i:['img/dpo_fm_vcoa.jpg']},vcob:{t:'DPO · VCO B',i:['img/dpo_fm_vcob.jpg']},
+ fm:{t:'FM Bus Index',i:['img/dpo_fm_bus.jpg'],l:U+'dpo-fm-bus.html'},mod:{t:'Mod Bus Index',i:['img/dpo_modbus.png'],l:U+'dpo-mod-bus.html'},
+ final:{t:'Final · Shape · Angle · Fold',i:['img/dpo_shape.png','img/dpo_angle.png','img/dpo_fold.png'],l:U+'dpo-final-circuit.html'}};
+function openPart(k){const p=PARTS[k];if(!p)return;$('popT').textContent=p.t;const box=$('popI');box.innerHTML='';
+  for(const src of p.i){const im=new Image();im.src=src;im.alt=p.t;box.appendChild(im)}
+  const L=$('popL');if(p.l){L.href=p.l;L.style.display=''}else L.style.display='none';$('pop').hidden=false;$('popX').focus()}
+function closePop(){$('pop').hidden=true}
+for(const el of document.querySelectorAll('#patchE .lk'))el.addEventListener('click',()=>openPart(el.dataset.part));
+$('popX').onclick=closePop;$('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 emode('base');requestAnimationFrame(()=>{fit();tick()});
 }
 </script>
