@@ -111,6 +111,12 @@ aside.drawer.open{transform:none}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
 .rel button{font-family:var(--f-mono);font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:3px 7px;cursor:pointer}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:15}
+.favbtn{all:unset;cursor:pointer;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.favbtn[aria-pressed=true]{background:#f5c518;border-color:#d4a90f;color:#000}
+.favbtn:focus-visible{outline:2px solid var(--accent)}
+.card{position:relative}
+.card .star{position:absolute;top:8px;left:8px;font-size:18px;line-height:1;color:#f5c518;text-shadow:0 0 3px rgba(0,0,0,.6)}
+svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
 .note{font-size:12px;color:var(--muted);margin-top:24px;max-width:80ch}
 [dir=ltr]{unicode-bidi:isolate}
 </style>
@@ -140,6 +146,7 @@ aside.drawer.open{transform:none}
       <select id="fCou" aria-label="מדינה"></select>
       <select id="fCtx" aria-label="הקשר"></select>
       <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fYt"> רק עם יוטיוב</label>
+      <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fFav"> ★ רק מועדפים <span id="favN"></span></label>
       <button class="reset" id="reset" type="button">איפוס</button>
       <span class="count" id="count"></span>
     </div>
@@ -179,6 +186,9 @@ aside.drawer.open{transform:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
 const PL='PL0y_iwxmSWws1IUxrwfUdHDazWP1hDboB';
+let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('cp_favs')||'[]'))}catch(e){}
+function saveFav(){try{localStorage.setItem('cp_favs',JSON.stringify([...FAV]))}catch(e){}const el=document.getElementById('favN');if(el)el.textContent=FAV.size?`(${FAV.size})`:''}
+function toggleFav(n){FAV.has(n)?FAV.delete(n):FAV.add(n);saveFav()}
 const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],PR:['פוארטו ריקו',18.2,-66.5],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78]};
 const INS={tape:'סרט מגנטי / קונקרט',computer:'מחשב',modular:'מודולרי',moog:'מוג',ems:'EMS / סינתי',serge:'סרג׳',buchla:'בוכלה',arp:'ARP',organ:'עוגב',ondes:'אונד מרטנו',roland:'רולנד',synclavier:'סינקלביר',trautonium:'טראוטוניום',theremin:'תרמין',yamaha:'ימאהה',fairlight:'פיירלייט',vocoder:'ווקודר',eml:'EML',korg:'קורג',putney:'פטני',oberheim:'אוברהיים',polyfusion:'פוליפיוז׳ן',rca:'RCA',mellotron:'מלוטרון',strings:'כלי קשת',winds:'כלי נשיפה',piano:'פסנתר',percussion:'כלי הקשה',voice:'קול',guitar:'גיטרה',orchestra:'תזמורת / אנסמבל',prepared:'פסנתר מוכן'};
 const GEN={composition:'מוזיקה עכשווית',minimalism:'מינימליזם',improv:'אימפרוביזציה וג׳אז חופשי',psych:'פסיכדליה','sound art':'אמנות קול',library:'מוזיקת ספרייה','sound poetry':'שירת קול',folk:'פולק',soundtrack:'פסקול','art punk':'ארט פאנק'};
@@ -188,7 +198,7 @@ const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'comp
 const mcol=m=>`var(--m-${m})`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CTX={radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
-let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false},VIEW='timeline',mapSel='',COMP=[];
+let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false},VIEW='timeline',mapSel='',COMP=[];
 
 fetch('catalog.json').then(r=>r.json()).then(d=>{DATA=d;d.forEach(a=>{a.m=med(a);BY[a.n]=a;a.blob=(a.n+' '+a.a+' '+a.t+' '+a.d+' '+a.l.join(' ')).toLowerCase()});
   d.forEach(a=>a.r.forEach(r=>{(BACK[r]=BACK[r]||[]).push(a.n)}));buildComp();init();fetch('covers.json').then(r=>r.json()).then(c=>{COV=c;if(VIEW==='catalog'||VIEW==='map')render()}).catch(()=>{})});
@@ -210,7 +220,8 @@ function init(){
   decades.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;F.dec.has(d)?F.dec.delete(d):F.dec.add(d);b.setAttribute('aria-pressed',F.dec.has(d));render()});
   [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou'],['fCtx','ctx']].forEach(([id,k])=>document.getElementById(id).addEventListener('change',e=>{F[k]=e.target.value;render()}));
   fYt.addEventListener('change',()=>{F.yt=fYt.checked;render()});
-  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false};q.value='';fYt.checked=false;['fMed','fIns','fStu','fGen','fCou','fCtx'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
+  fFav.addEventListener('change',()=>{F.fav=fFav.checked;render()});saveFav();
+  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false};q.value='';fYt.checked=false;fFav.checked=false;['fMed','fIns','fStu','fGen','fCou','fCtx'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
   scrim.addEventListener('click',closeD);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
   window.addEventListener('hashchange',route);route();
 }
@@ -218,7 +229,7 @@ function pass(a){
   if(F.q&&!a.blob.includes(F.q))return false;
   if(F.dec.size&&!a.dec.some(d=>F.dec.has(d))&&!(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10))))return false;
   if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
-  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.ctx&&!a.x.includes(F.ctx))return false; if(F.yt&&!a.yt)return false; return true}
+  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.ctx&&!a.x.includes(F.ctx))return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; return true}
 function route(){const h=location.hash.slice(1);VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===VIEW?'page':'false'));
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+VIEW);render()}
@@ -246,7 +257,7 @@ function drawTL(L){
     items.forEach(a=>{const yr=Math.min(Math.max(a.y0,1945),1992);const b=Math.round(yr);used[b]=(used[b]||0)+1;const k=used[b]-1;
       const cy=ln.y+9+(k%Math.max(1,Math.floor((ln.h-12)/8)))*8;const cx=x(yr)-Math.floor(k/Math.max(1,Math.floor((ln.h-12)/8)))*6;
       if(a.y1&&a.y1>a.y0)svg.append('line').attr('class','span').attr('x1',x(Math.min(a.y1,1992))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
-      svg.append('circle').attr('class','dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})`)})});
+      svg.append('circle').attr('class',FAV.has(a.n)?'dot fav':'dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})`)})});
 }
 
 function drawMap(L){
@@ -289,7 +300,7 @@ function drawNet(L){
 
 function drawGrid(L,el){
   if(!L.length){el.innerHTML='<div class="empty">אין אלבומים שמתאימים לסינון.</div>';return}
-  el.innerHTML=L.map(a=>`<button class="card" type="button" data-n="${esc(a.n)}" style="--mc:${mcol(a.m)}">${COV[a.h]?`<img class="cov" src="${COV[a.h]}" alt="" loading="lazy">`:'<span class="cov ph"></span>'}<span class="no"><span dir="ltr">CP ${esc(a.n)}</span><span dir="ltr">${a.y0?(a.y1&&a.y1!==a.y0?a.y0+'–'+a.y1:a.y0):''}</span></span><span class="ar" dir="auto">${esc(a.a)}</span><span class="ti" dir="auto">${esc(a.t)}</span><span class="meta">${a.c&&CN[a.c]?`<span class="tag">${CN[a.c][0]}</span>`:''}${a.i.slice(0,3).map(i=>`<span class="tag">${esc(INS[i]||i)}</span>`).join('')}${a.yt?'<span class="tag">▶ יוטיוב</span>':''}</span></button>`).join('');
+  el.innerHTML=L.map(a=>`<button class="card" type="button" data-n="${esc(a.n)}" style="--mc:${mcol(a.m)}">${FAV.has(a.n)?'<span class="star" aria-label="במועדפים">★</span>':''}${COV[a.h]?`<img class="cov" src="${COV[a.h]}" alt="" loading="lazy">`:'<span class="cov ph"></span>'}<span class="no"><span dir="ltr">CP ${esc(a.n)}</span><span dir="ltr">${a.y0?(a.y1&&a.y1!==a.y0?a.y0+'–'+a.y1:a.y0):''}</span></span><span class="ar" dir="auto">${esc(a.a)}</span><span class="ti" dir="auto">${esc(a.t)}</span><span class="meta">${a.c&&CN[a.c]?`<span class="tag">${CN[a.c][0]}</span>`:''}${a.i.slice(0,3).map(i=>`<span class="tag">${esc(INS[i]||i)}</span>`).join('')}${a.yt?'<span class="tag">▶ יוטיוב</span>':''}</span></button>`).join('');
   el.onclick=e=>{const c=e.target.closest('.card');if(c)openD(c.dataset.n)};
 }
 
@@ -299,14 +310,14 @@ function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>
   const relw=(arr,fn)=>arr.filter(r=>BY[r]).map(r=>`<button type="button" data-n="${esc(r)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,30))}</button>${fn(r)?`<div class="why" dir="ltr" lang="en" style="text-align:left">“${esc(fn(r))}”</div>`:''}`).join('');
   const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
   drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
-  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש ביוטיוב'}</a></div>
+  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש ביוטיוב'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
   <dl><dt>שנים</dt><dd><span dir="ltr">${yrs}</span></dd><dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
   ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
   ${a.x.length?`<dt>הקשר</dt><dd>${a.x.map(x=>CTX[x]).join(' · ')}</dd>`:''}${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
   ${a.r.length?`<div style="font-size:13px;color:var(--muted)">ויטמן מפנה מכאן אל (עם המשפט שבו ההפניה מופיעה)</div><div class="rellist">${relw(a.r,r=>(a.ctx||{})[r])}</div>`:''}${back.length?`<div style="font-size:13px;color:var(--muted)">אלבומים שמפנים לכאן</div><div class="rellist">${relw(back,r=>(BY[r].ctx||{})[a.n])}</div>`:''}
   <div class="desc" dir="ltr" lang="en" style="text-align:left">${esc(a.d)}${a.d.length>=1590?' …':''}</div>`;
   drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');scrim.hidden=false;
-  dclose.onclick=closeD;drawer.querySelectorAll('.rel button,.rellist button').forEach(b=>b.onclick=()=>openD(b.dataset.n));dclose.focus();
+  dclose.onclick=closeD;dfav.onclick=()=>{toggleFav(a.n);const on=FAV.has(a.n);dfav.setAttribute('aria-pressed',on);dfav.textContent=on?'★ במועדפים':'☆ הוספה למועדפים';render()};drawer.querySelectorAll('.rel button,.rellist button').forEach(b=>b.onclick=()=>openD(b.dataset.n));dclose.focus();
   document.querySelectorAll('#tl .dot').forEach(c=>c.classList.remove('sel'));
 }
 function closeD(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.hidden=true}
