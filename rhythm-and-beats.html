@@ -70,6 +70,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 #dia svg text.l{fill:var(--mute);font-size:13px}
 #dia svg text.h{fill:var(--ink);font-size:14px;font-weight:500}
 #dia svg text.e{fill:var(--mute);font-size:12px}
+@media(max-width:860px){.dia svg{flex:none!important;width:100%!important;height:auto!important;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -292,7 +293,7 @@ function draw(t){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cx.clearR
     path(pts,p=>mid-p.D/M*a,'#9b90ff',2);
     const m=2.5*lh,aa=lh/2-10;band(pts,p=>m-p.lo*aa,p=>m-p.hi*aa,'rgba(124,245,173,.55)');band(pts,p=>m+p.hi*aa,p=>m+p.lo*aa,'rgba(124,245,173,.55)');
     cx.globalAlpha=1;lab('מעטפת',W-8,16);lab('הפרש התדרים',W-8,lh+16);lab('גל היציאה – פעימות',W-8,2*lh+16)}
-  cx.globalAlpha=1;if(!fired){cx.fillStyle='rgba(124,245,173,.85)';cx.font='13px Rubik,sans-serif';cx.textAlign='center';cx.fillText('תצוגה מקדימה – לחצו „הפעלת אירוע”',W/2,H-6)}}
+  cx.globalAlpha=1;if(!fired){cx.fillStyle='rgba(124,245,173,.85)';cx.font='13px Rubik,sans-serif';cx.textAlign='center';cx.fillText('תצוגה מקדימה – לחצו „הפעלת אירוע”',W/2,lh-8)}}
 function tick(){const t=now(),dt=Math.min(.1,t-last);last=t;const S=mode==='a'?SA:mode==='b'?SB:SC,d=t0==null?null:t-t0,E=ad(d,S.A,S.F);
   const st=stepModel(E,dt,{p:ph,q:bp});ph=st._p;bp=st._q;
   if(fired){hist.push({t,...st});const WN=win();while(hist.length&&t-hist[0].t>WN+.2)hist.shift()}
