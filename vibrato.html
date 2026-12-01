@@ -54,17 +54,34 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 .scope.sm{height:190px}
 @media(max-width:860px){.rack{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) 5em}.ctl input{grid-column:1/-1;grid-row:2}.read b{font-size:20px}.scope{height:230px}}
+.band{padding:14px max(2vw,12px)}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}.top .btns{margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.dia{display:flex;align-items:center}.dia svg{width:100%;max-height:calc(100vh - 360px);height:auto}
+.scope{height:calc(100vh - 470px);min-height:170px;max-height:380px}
+.mod{padding:10px 14px}.mod h2{margin:0 0 6px}
+.read{margin-top:6px}.read div{padding:5px 10px}.read b{font-size:20px}.legend{margin-top:5px}
+.ctls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.two{display:contents}
+.ctl{min-height:36px}
+@media(max-width:860px){.main,.ctls{grid-template-columns:minmax(0,1fr)}.scope{height:240px}.dia svg{max-height:none}}
 </style>
 </head>
 <body>
 <section id="vib">
 <div class="band">
+<div class="top">
 <div class="btns" role="group" aria-label="שלב">
 <button id="vm1" data-m="fix" aria-pressed="false">1 · עומק קבוע</button>
 <button id="vm2" data-m="same" aria-pressed="false">2 · עומק לפי אותה מעטפת</button>
 <button id="vm3" data-m="two" aria-pressed="true">3 · שתי מעטפות</button>
 </div>
-<div class="mod" style="margin-bottom:16px"><span class="screw a"></span><span class="screw b"></span>
+<div class="btns">
+<button class="go" id="vTrig">הפעלת אירוע</button>
+<button id="snd3" aria-pressed="true">צליל פועל</button>
+</div>
+</div>
+<div class="main">
+<div class="mod dia"><span class="screw a"></span><span class="screw b"></span>
 <svg id="patch3" direction="ltr" viewBox="0 0 680 380" role="img" aria-label="תרשים חיווט של הוויברטו, משתנה לפי השלב">
 <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
 <g fill="none" stroke="var(--mute)" stroke-width="1.2">
@@ -111,8 +128,6 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <text id="vStage" x="90" y="110" text-anchor="middle" fill="var(--mute)" font-size="13">שקט</text>
 </svg>
 </div>
-
-<div class="rack">
 <div class="mod"><span class="screw a"></span><span class="screw b"></span>
 <h2>ציר זמן – מעטפות וגובה</h2>
 <div class="scope"><canvas id="vscope"></canvas></div>
@@ -122,27 +137,21 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <div><span>סטיית תדר</span><b id="vRD">0 הרץ</b></div>
 <div><span>שלב</span><b id="vRS">שקט</b></div>
 </div>
-</div>
 
-<div class="mod"><span class="screw a"></span><span class="screw b"></span>
-<h2>בקרה</h2>
-<div class="btns">
-<button class="go" id="vTrig">הפעלת אירוע</button>
-<button id="snd3" aria-pressed="true">צליל פועל</button>
 </div>
+</div>
+<div class="mod ctls"><span class="screw a"></span><span class="screw b"></span>
 <div class="ctl"><label for="vDepth">סטייה מרבית</label><input id="vDepth" type="range" min="0" max="40" step="0.5" value="10"><output id="ovDepth">10.0 הרץ</output></div>
 <div class="ctl"><label for="vRate">קצב ויברטו</label><input id="vRate" type="range" min="2" max="10" step="0.1" value="5.8"><output id="ovRate">5.8 הרץ</output></div>
 <div class="ctl"><label for="vAtt">זמן עלייה</label><input id="vAtt" type="range" min="0.01" max="8" step="0.01" value="0.3"><output id="ovAtt">0.30 ש׳</output></div>
 <div class="ctl"><label for="vDec">זמן ירידה</label><input id="vDec" type="range" min="0.2" max="8" step="0.1" value="4"><output id="ovDec">4.00 ש׳</output></div>
-<div class="ctl"><label for="vFreq">גובה התו</label><input id="vFreq" type="range" min="110" max="880" step="1" value="330"><output id="ovFreq">330 הרץ</output></div>
-<div id="vTwoCtl">
+<div id="vTwoCtl" class="two">
 <div class="ctl"><label for="vT2">עליית מעטפת 2</label><input id="vT2" type="range" min="0.2" max="8" step="0.1" value="3"><output id="ovT2">3.00 ש׳</output></div>
 <div class="ctl"><label for="vD2">דעיכת מעטפת 2</label><input id="vD2" type="range" min="0.2" max="8" step="0.1" value="2.5"><output id="ovD2">2.50 ש׳</output></div>
 </div>
+<div class="ctl"><label for="vFreq">גובה התו</label><input id="vFreq" type="range" min="110" max="880" step="1" value="330"><output id="ovFreq">330 הרץ</output></div>
 </div>
 </div>
-</div>
-
 </section>
 <script>
 {
