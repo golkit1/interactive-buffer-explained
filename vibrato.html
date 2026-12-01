@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ויברטו בשלושה שלבים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: מעבדת סינתזה – ענייני, מדויק, מזמין לנסות
+   IDEA: לוח מודולים מאלומיניום עם צג אוסילוסקופ ירקרק
+   PICTURE: תרשים החיווט החי מעל צג שמצייר את המעטפת בזמן אמת
+   COLOUR AND TYPE: אלומיניום, דיו שחור, כבלים כתום־אלמוגי, סגול וטורקיז; רוביק
+   LAYOUT: כותרת, תרשים וצג ברוחב מלא, לוח בקרים מתחת, הסבר קצר בסוף */
+:root{color-scheme:light dark;--bg:light-dark(#e7e6e1,#141619);--panel:light-dark(#f4f3ef,#1d2024);--ink:light-dark(#17181a,#ecebe6);--mute:light-dark(#5d5f63,#9ea2a8);--line:light-dark(#c9c7bf,#33373d);--env:#e2553a;--trem:#6c5fd6;--vol:#169a78;--scr:#08110d;--ph:#7cf5ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.rack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.mod h2{font-size:15px;font-weight:500;margin:0 0 8px;color:var(--mute)}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--line);top:7px}
+.screw.a{left:7px}.screw.b{right:7px}
+#patch{width:100%;height:auto;display:block}
+.scope{background:var(--scr);border-radius:8px;position:relative;height:300px}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.read b{display:block;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;direction:rtl;text-align:right}
+.read span{font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--env);border-color:var(--env);color:#fff;font-weight:500}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--trem);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.ctl{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;min-height:44px}
+.ctl label{font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap;direction:rtl;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--env);height:28px}
+.warn{color:var(--env);font-size:14px;min-height:1.5em;margin:4px 0 0}
+.formula{direction:rtl;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px;margin-top:10px}
+.steps{margin:0;padding-inline-start:1.2em}.steps li{margin-bottom:6px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:4px}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;font-size:17px;padding:0 20px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--env);font-weight:500}
+.tab[hidden]{display:none}
+.scope.sm{height:190px}
+@media(max-width:860px){.rack{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr) 5em}.ctl input{grid-column:1/-1;grid-row:2}.read b{font-size:20px}.scope{height:230px}}
+</style>
+</head>
+<body>
+<section id="vib">
+<div class="band">
+<div class="btns" role="group" aria-label="שלב">
+<button id="vm1" data-m="fix" aria-pressed="false">1 · עומק קבוע</button>
+<button id="vm2" data-m="same" aria-pressed="false">2 · עומק לפי אותה מעטפת</button>
+<button id="vm3" data-m="two" aria-pressed="true">3 · שתי מעטפות</button>
+</div>
+<div class="mod" style="margin-bottom:16px"><span class="screw a"></span><span class="screw b"></span>
+<svg id="patch3" direction="ltr" viewBox="0 0 680 380" role="img" aria-label="תרשים חיווט של הוויברטו, משתנה לפי השלב">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+<g fill="none" stroke="var(--mute)" stroke-width="1.2">
+<line x1="370" y1="290" x2="446" y2="290" marker-end="url(#ar3)"/>
+<line x1="505" y1="290" x2="600" y2="290" marker-end="url(#ar3)"/>
+<path id="vWDirect" d="M184 160H330V246" marker-end="url(#ar3)"/>
+<g id="vWVca"><line x1="184" y1="160" x2="226" y2="160" marker-end="url(#ar3)"/><path d="M285 160H330V246" marker-end="url(#ar3)"/></g>
+</g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.6">
+<path d="M90 40V18H530V36" marker-end="url(#ar3)"/>
+<line id="vWGate2" x1="150" y1="60" x2="196" y2="60" marker-end="url(#ar3)"/>
+</g>
+<g fill="none" stroke="var(--env)" stroke-width="2">
+<line x1="478" y1="80" x2="478" y2="270" marker-end="url(#ar3)"/>
+<path id="vWE1to3" d="M470 60H420V108H257V140" marker-end="url(#ar3)"/>
+</g>
+<g id="vGEnv2">
+<g fill="none" stroke="var(--trem)" stroke-width="2"><line x1="257" y1="80" x2="257" y2="140" marker-end="url(#ar3)"/></g>
+<rect x="200" y="40" width="120" height="40" rx="6" fill="var(--trem)"/>
+<text x="260" y="65" text-anchor="middle" fill="#fff" font-size="15" font-weight="500">מעטפת 2</text>
+<text id="vE2t" x="330" y="65" fill="var(--trem)" font-size="14">0.00</text>
+</g>
+<rect id="vGate" x="30" y="40" width="120" height="40" rx="6" fill="var(--ink)" fill-opacity=".1" stroke="var(--ink)"/>
+<text x="90" y="65" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="500">טריגר</text>
+<rect x="470" y="40" width="120" height="40" rx="6" fill="var(--env)"/>
+<text x="530" y="65" text-anchor="middle" fill="#fff" font-size="15" font-weight="500">מעטפת עוצמה</text>
+<text id="vE1t" x="600" y="65" fill="var(--env)" font-size="14">0.00</text>
+<circle cx="150" cy="160" r="34" fill="var(--bg)" stroke="var(--mute)"/>
+<text x="150" y="156" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="500">מתנד</text>
+<text x="150" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="500">נמוך</text>
+<g id="vGVca3">
+<polygon id="vv3" points="230,130 230,190 285,160" fill="var(--trem)" stroke="var(--trem)"/>
+<text x="246" y="165" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="257" y="214" text-anchor="middle" fill="var(--mute)" font-size="13">עומק ויברטו</text>
+</g>
+<text id="vCents" x="342" y="200" direction="rtl" text-anchor="end" fill="var(--trem)" font-size="14">±0 הרץ</text>
+<text x="342" y="225" fill="var(--mute)" font-size="13">לאפנון תדר ליניארי</text>
+<circle cx="330" cy="290" r="40" fill="var(--bg)" stroke="var(--mute)"/>
+<text x="330" y="295" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="500">מתנד</text>
+<polygon id="vv2" points="450,260 450,320 505,290" fill="var(--vol)" stroke="var(--vol)"/>
+<text x="466" y="295" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="478" y="345" text-anchor="middle" fill="var(--mute)" font-size="13">מגבר עוצמה</text>
+<text x="640" y="295" text-anchor="middle" fill="var(--ink)" font-size="14">יציאה</text>
+<text id="vStage" x="90" y="110" text-anchor="middle" fill="var(--mute)" font-size="13">שקט</text>
+</svg>
+</div>
+
+<div class="rack">
+<div class="mod"><span class="screw a"></span><span class="screw b"></span>
+<h2>ציר זמן – מעטפות וגובה</h2>
+<div class="scope"><canvas id="vscope"></canvas></div>
+<div class="legend"><span><i style="background:var(--env)"></i>מעטפת עוצמה</span><span id="vLegE2"><i style="background:#c9c3ff"></i>מעטפת 2</span><span><i style="background:var(--ph)"></i>סטיית הגובה</span><span><i style="background:#9b90ff"></i>עומק הוויברטו</span></div>
+<div class="read">
+<div><span>עוצמה</span><b id="vRE">0.00</b></div>
+<div><span>סטיית תדר</span><b id="vRD">0 הרץ</b></div>
+<div><span>שלב</span><b id="vRS">שקט</b></div>
+</div>
+</div>
+
+<div class="mod"><span class="screw a"></span><span class="screw b"></span>
+<h2>בקרה</h2>
+<div class="btns">
+<button class="go" id="vTrig">הפעלת אירוע</button>
+<button id="snd3" aria-pressed="true">צליל פועל</button>
+</div>
+<div class="ctl"><label for="vDepth">סטייה מרבית</label><input id="vDepth" type="range" min="0" max="40" step="0.5" value="10"><output id="ovDepth">10.0 הרץ</output></div>
+<div class="ctl"><label for="vRate">קצב ויברטו</label><input id="vRate" type="range" min="2" max="10" step="0.1" value="5.8"><output id="ovRate">5.8 הרץ</output></div>
+<div class="ctl"><label for="vAtt">עליית העוצמה</label><input id="vAtt" type="range" min="0.01" max="8" step="0.01" value="0.3"><output id="ovAtt">0.30 ש׳</output></div>
+<div class="ctl"><label for="vDec">דעיכת העוצמה</label><input id="vDec" type="range" min="0.2" max="8" step="0.1" value="4"><output id="ovDec">4.00 ש׳</output></div>
+<div class="ctl"><label for="vFreq">גובה התו</label><input id="vFreq" type="range" min="110" max="880" step="1" value="330"><output id="ovFreq">330 הרץ</output></div>
+<div id="vTwoCtl">
+<div class="ctl"><label for="vT2">עליית מעטפת 2</label><input id="vT2" type="range" min="0.2" max="8" step="0.1" value="3"><output id="ovT2">3.00 ש׳</output></div>
+<div class="ctl"><label for="vD2">דעיכת מעטפת 2</label><input id="vD2" type="range" min="0.2" max="8" step="0.1" value="2.5"><output id="ovD2">2.50 ש׳</output></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const tab='vib';let WIN=8;let ctx=null,sound=true,last=0;
+function audio(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();buildV();masters()}
+function now(){return ctx?ctx.currentTime:performance.now()/1000}
+function set(p,v){if(ctx)p.setTargetAtTime(v,ctx.currentTime,.012)}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function fit(c,x){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0)}
+function grid(x,W,H){x.strokeStyle='rgba(124,245,173,.12)';x.lineWidth=1;for(let i=1;i<8;i++){const g=W*i/8;x.beginPath();x.moveTo(g,0);x.lineTo(g,H);x.stroke()}for(let i=1;i<4;i++){const g=H*i/4;x.beginPath();x.moveTo(0,g);x.lineTo(W,g);x.stroke()}}
+function masters(){if(ctx)set(V.m.gain,sound?.25:0)}
+function toggleSound(){audio();if(!ctx)return;ctx.resume().catch(()=>{});sound=!sound;
+  $('snd3').setAttribute('aria-pressed',sound);$('snd3').textContent=sound?'צליל פועל':'צליל כבוי';masters()}
+const Vs={ev:null,mode:'two',saw:false,depth:10,rate:5.8,A:.3,D1:4,f:330,T2:3,D2:2.5,off:0,ph:0,fired:false};
+const V={};
+function buildV(){
+  V.osc=ctx.createOscillator();V.osc.type=Vs.saw?'sawtooth':'sine';V.osc.frequency.value=Vs.f;
+  V.lfo=ctx.createOscillator();V.lfo.type='sine';V.lfo.frequency.value=Vs.rate;
+  V.dev=ctx.createGain();V.vol=ctx.createGain();V.m=ctx.createGain();V.dev.gain.value=0;V.vol.gain.value=0;V.m.gain.value=0;
+  V.lfo.connect(V.dev);V.dev.connect(V.osc.frequency);V.osc.connect(V.vol);V.vol.connect(V.m);V.m.connect(ctx.destination);
+  V.osc.start();V.lfo.start();
+}
+function ad(d,a,dc){return d<0?0:d<a?d/a:Math.max(0,1-(d-a)/dc)}
+function onRaw(d){return[ad(d,Math.max(Vs.A,.001),Vs.D1),ad(d,Vs.T2,Vs.D2)]}
+function depthOf(e1,raw){return Vs.mode==='fix'?(e1>0?1:0):Vs.mode==='same'?e1:raw}
+function vAt(t){if(Vs.ev===null)return[0,0,0];const d=t-Vs.ev;if(d>Math.max(Vs.A+Vs.D1,Vs.T2+Vs.D2)+.1){Vs.ev=null;return[0,0,0]}
+  const[e1,raw]=onRaw(d);return[e1,depthOf(e1,raw),raw]}
+function vStage(t,e1,e2,raw){
+  if(Vs.ev===null)return'שקט';const d=t-Vs.ev;
+  if(Vs.mode!=='two')return d<Vs.A?'עלייה':'דעיכה';
+  return d<Vs.T2?'ויברטו נכנס':(e2>0.001?'ויברטו יוצא':(e1>0.001?'בלי ויברטו':'שקט'));
+}
+function trig(){audio();if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});Vs.ev=now();Vs.fired=true;
+  const g=$('vGate');g.setAttribute('fill-opacity',.6);setTimeout(()=>g.setAttribute('fill-opacity',.1),150)}
+function gateOff(){}
+$('vTrig').onclick=trig;
+addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='vib'&&!e.repeat&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();trig()}});
+$('snd3').onclick=toggleSound;
+const VBASE={vDepth:10,vRate:5.8,vFreq:330,vT2:4.7,vD2:2.5};
+const VPRE={fix:{vAtt:3,vDec:4},same:{vAtt:3,vDec:4},two:{vAtt:.3,vDec:6.1}};
+function vpre(m){const p={...VBASE,...VPRE[m]};for(const id in p){const el=$(id);el.value=p[id];el.dispatchEvent(new Event('input'))}}
+function vmode(m){vpre(m);Vs.mode=m;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  const vis=(id,on)=>{$(id).style.display=on?'':'none'};
+  vis('vWDirect',m==='fix');vis('vWVca',m!=='fix');vis('vGVca3',m!=='fix');vis('vWE1to3',m==='same');
+  vis('vGEnv2',m==='two');vis('vWGate2',m==='two');vis('vTwoCtl',m==='two');vis('vLegE2',m==='two');
+  }
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>vmode(b.dataset.m);
+const vr=[['vDepth','depth',v=>v.toFixed(1)+' הרץ'],['vRate','rate',v=>v.toFixed(1)+' הרץ'],['vAtt','A',v=>v.toFixed(2)+' ש׳'],['vDec','D1',v=>v.toFixed(2)+' ש׳'],['vD2','D2',v=>v.toFixed(2)+' ש׳'],['vFreq','f',v=>v+' הרץ'],['vT2','T2',v=>v.toFixed(2)+' ש׳']];
+for(const[id,k,fmt]of vr)$(id).oninput=e=>{Vs[k]=+e.target.value;$('o'+id).textContent=fmt(Vs[k]);if(ctx){if(k==='rate')set(V.lfo.frequency,Vs.rate);if(k==='f')set(V.osc.frequency,Vs.f)}};
+const vc=$('vscope'),vx=vc.getContext('2d');let vh=[];
+function sizeV(){fit(vc,vx)}
+const roV=new ResizeObserver(sizeV);roV.observe(vc);
+function vTemplate(){const out=[];for(let i=0;i<=600;i++){const t=i/600*WIN,d=t-.5;const[e1,raw]=onRaw(d);
+  const e2=d<0?0:depthOf(e1,raw);out.push({e1,e2,raw,p:e2*Math.sin(2*Math.PI*Vs.rate*t)})}return out}
+function drawV(t){
+  const W=vc.clientWidth,H=vc.clientHeight;if(!W)return;
+  vx.clearRect(0,0,W,H);grid(vx,W,H);
+  const pts=Vs.fired?vh.map(h=>({x:W*(1-(t-h.t)/WIN),...h})):vTemplate().map((h,i,a)=>({x:W*i/(a.length-1),...h}));
+  if(pts.length<2)return;
+  vx.globalAlpha=Vs.fired?1:.45;
+  const lt=10,lb=H*.34,mid=H*.68,amp=H*.26,Y=v=>lb-v*(lb-lt);
+  const line=(f,st,w,dash)=>{vx.strokeStyle=st;vx.lineWidth=w;vx.setLineDash(dash||[]);vx.beginPath();pts.forEach((p,i)=>{const y=f(p);i?vx.lineTo(p.x,y):vx.moveTo(p.x,y)});vx.stroke();vx.setLineDash([])};
+  vx.beginPath();vx.moveTo(pts[0].x,lb);pts.forEach(p=>vx.lineTo(p.x,Y(p.e1)));vx.lineTo(pts[pts.length-1].x,lb);vx.closePath();vx.fillStyle='rgba(226,85,58,.3)';vx.fill();
+  line(p=>Y(p.e1),css('--env'),2);
+  if(Vs.mode==='two')line(p=>Y(p.raw),'#c9c3ff',1.8);
+  vx.strokeStyle='rgba(124,245,173,.35)';vx.lineWidth=1;vx.beginPath();vx.moveTo(0,mid);vx.lineTo(W,mid);vx.stroke();
+  line(p=>mid-p.e2*amp,'#9b90ff',1.5,[5,4]);line(p=>mid+p.e2*amp,'#9b90ff',1.5,[5,4]);
+  vx.strokeStyle=css('--ph');vx.lineWidth=1.8;vx.beginPath();let st=false;
+  pts.forEach(p=>{const y=mid-p.p*amp;if(p.e1<.001){st=false;return}st?vx.lineTo(p.x,y):(vx.moveTo(p.x,y),st=true)});vx.stroke();
+  vx.globalAlpha=1;vx.fillStyle='rgba(124,245,173,.7)';vx.font='12px Rubik,sans-serif';vx.textAlign='right';
+  vx.fillText('מעטפות',W-8,22);vx.fillText('גובה',W-8,H-8);
+  if(!Vs.fired){vx.textAlign='center';vx.font='14px Rubik,sans-serif';vx.fillText('תצוגה מקדימה של אירוע – לחצו „הפעלת אירוע”',W/2,lb+18)}
+}
+function tickV(t,dt){
+  Vs.ph=(Vs.ph+2*Math.PI*Vs.rate*dt)%(2*Math.PI);
+  const[e1,e2,raw]=vAt(t),hz=Vs.depth*e2,p=e2*Math.sin(Vs.ph);
+  if(ctx){set(V.vol.gain,e1*(Vs.saw?.55:1));set(V.dev.gain,hz)}
+  if(Vs.fired){vh.push({t,e1,e2,raw,p});while(vh.length&&t-vh[0].t>WIN+.2)vh.shift()}
+  if(tab!=='vib')return;
+  const stg=vStage(t,e1,e2,raw),cents=1200*Math.log2((Vs.f+hz)/Vs.f);
+  $('vE1t').textContent=e1.toFixed(2);$('vE2t').textContent=raw.toFixed(2);
+  $('vCents').textContent='±'+hz.toFixed(1)+' הרץ';
+  $('vv2').setAttribute('fill-opacity',.15+.85*e1);$('vv3').setAttribute('fill-opacity',.15+.85*e2);
+  $('vStage').textContent=stg;$('vRE').textContent=e1.toFixed(2);$('vRD').textContent=hz.toFixed(1)+' הרץ';$('vRS').textContent=stg;
+  drawV(t);
+}
+vmode('two');
+
+last=now();
+function tick(){WIN=Math.max(8,Math.max(Vs.A+Vs.D1,Vs.T2+Vs.D2)+1);const t=now(),dt=Math.min(.1,Math.max(0,t-last));last=t;tickV(t,dt);requestAnimationFrame(tick)}
+requestAnimationFrame(()=>{sizeV();tick()});
+}
+</script>
+</body>
+</html>
