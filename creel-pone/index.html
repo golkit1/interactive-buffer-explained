@@ -59,6 +59,7 @@ svg .gl{stroke:var(--grid)}
 svg .dot{cursor:pointer;stroke:var(--panel);stroke-width:1}
 svg .dot:hover,svg .dot.sel{stroke:var(--ink);stroke-width:2}
 svg .span{stroke-width:2;opacity:.18}
+.era{stroke-width:1.4;stroke-dasharray:3 3;opacity:.55}
 svg .bubble{cursor:pointer;fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:1.5}
 svg .bubble.on{fill-opacity:.7}
 svg .blabel{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
@@ -154,7 +155,7 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
 
 <main class="wrap">
   <section class="view" id="v-timeline">
-    <div class="vhead"><h2>ציר זמן לפי מדינה</h2><p>כל נקודה היא אלבום, במיקום השנה המוקדמת של החומר שבו. הקו הדק מראה את טווח השנים. הצבע מסמן את המדיום העיקרי.</p></div>
+    <div class="vhead"><h2>ציר זמן לפי מדינה</h2><p>כל נקודה היא אלבום, בשנת ההוצאה של התקליט. הקו הדק מראה את טווח שנות ההוצאה, והקו המקווקו מראה מאיזה עשור המוזיקה עצמה (לפי בעל הסדרה), כשהיא מוקדמת מההוצאה. הצבע מסמן את המדיום העיקרי.</p></div>
     <div class="legend" id="legend1"></div>
     <div class="scroll" style="margin-top:8px"><svg id="tl"></svg></div>
   </section>
@@ -255,8 +256,9 @@ function drawTL(L){
   lanes.forEach(ln=>{const items=(byLane.get(ln.k)||[]).slice().sort((a,b)=>a.y0-b.y0);const used={};
     items.forEach(a=>{const yr=Math.min(Math.max(a.y0,1945),1992);const b=Math.round(yr);used[b]=(used[b]||0)+1;const k=used[b]-1;
       const cy=ln.y+9+(k%Math.max(1,Math.floor((ln.h-12)/8)))*8;const cx=x(yr)-Math.floor(k/Math.max(1,Math.floor((ln.h-12)/8)))*6;
+      const era=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;if(era&&era<Math.floor(a.y0/10)*10)svg.append('line').attr('class','era').attr('x1',x(Math.max(era,1945))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
       if(a.y1&&a.y1>a.y0)svg.append('line').attr('class','span').attr('x1',x(Math.min(a.y1,1992))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
-      svg.append('circle').attr('class',FAV.has(a.n)?'dot fav':'dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})`)})});
+      svg.append('circle').attr('class',FAV.has(a.n)?'dot fav':'dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})${a.dec&&a.dec.length?' · מוזיקה משנות '+a.dec.map(d=>d.slice(2)).join(', '):''}`)})});
 }
 
 function drawMap(L){
