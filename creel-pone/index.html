@@ -245,18 +245,20 @@ function drawTL(L){
   const svg=d3.select('#tl');svg.selectAll('*').remove();
   const rows=d3.rollups(L.filter(a=>a.y0),v=>v.length,a=>a.c||'?').sort((a,b)=>a[0]==='?'?1:b[0]==='?'?-1:b[1]-a[1]);
   if(!rows.length){svg.attr('width',300).attr('height',60).append('text').attr('x',150).attr('y',35).attr('text-anchor','middle').text('אין תוצאות');return}
-  const lh=r=>Math.max(26,Math.ceil(r[1]/6)*8+10);const W=Math.max(900,document.querySelector('#v-timeline .scroll').clientWidth-2);
+  const W=Math.max(900,document.querySelector('#v-timeline .scroll').clientWidth-2);
+  const eraOf=a=>{const e=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;return e&&e<Math.floor(a.y0/10)*10?Math.max(e,1945):null};
+  const byLane=d3.group(L.filter(a=>a.y0),a=>a.c||'?');const pack={};
+  rows.forEach(([k])=>{const items=(byLane.get(k)||[]).slice().map(a=>({a,s:Math.min(eraOf(a)||a.y0,a.y0),e:Math.min(Math.max(a.y1||a.y0,a.y0),1992)})).sort((p,q)=>p.s-q.s||p.e-q.e);
+    const ends=[];items.forEach(it=>{let r=ends.findIndex(e=>e<it.s-0.6);if(r<0){r=ends.length;ends.push(0)}ends[r]=it.e;it.r=r});pack[k]={items,n:Math.max(1,ends.length)}});
+  const lh=r=>Math.max(26,pack[r[0]].n*8+12);
   const ml=120,mr=20,mt=28;let y=mt;const lanes=rows.map(r=>{const o={k:r[0],y,h:lh(r)};y+=o.h;return o});const H=y+10;
   const x=d3.scaleLinear().domain([1945,1992]).range([W-ml,mr]);// RTL: early years on the right
   svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   for(let yr=1950;yr<=1990;yr+=5){svg.append('line').attr('class','gl').attr('x1',x(yr)).attr('x2',x(yr)).attr('y1',mt-6).attr('y2',H-6);svg.append('text').attr('x',x(yr)).attr('y',16).attr('text-anchor','middle').text(yr)}
   lanes.forEach((ln,i)=>{if(i)svg.append('line').attr('class','gl').attr('x1',mr).attr('x2',W-ml+8).attr('y1',ln.y).attr('y2',ln.y);
     svg.append('text').attr('class','lane-label').attr('x',W-8).attr('y',ln.y+16).attr('text-anchor','start').text(ln.k==='?'?'לא זוהתה':CN[ln.k][0])});
-  const byLane=d3.group(L.filter(a=>a.y0),a=>a.c||'?');
-  lanes.forEach(ln=>{const items=(byLane.get(ln.k)||[]).slice().sort((a,b)=>a.y0-b.y0);const used={};
-    items.forEach(a=>{const yr=Math.min(Math.max(a.y0,1945),1992);const b=Math.round(yr);used[b]=(used[b]||0)+1;const k=used[b]-1;
-      const cy=ln.y+9+(k%Math.max(1,Math.floor((ln.h-12)/8)))*8;const cx=x(yr)-Math.floor(k/Math.max(1,Math.floor((ln.h-12)/8)))*6;
-      const era=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;if(era&&era<Math.floor(a.y0/10)*10)svg.append('line').attr('class','era').attr('x1',x(Math.max(era,1945))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
+  lanes.forEach(ln=>{pack[ln.k].items.forEach(({a,r})=>{const yr=Math.min(Math.max(a.y0,1945),1992);const cy=ln.y+9+r*8,cx=x(yr);const era=eraOf(a);
+      if(era)svg.append('line').attr('class','era').attr('x1',x(era)).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
       if(a.y1&&a.y1>a.y0)svg.append('line').attr('class','span').attr('x1',x(Math.min(a.y1,1992))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
       svg.append('circle').attr('class',FAV.has(a.n)?'dot fav':'dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})${a.dec&&a.dec.length?' · מוזיקה משנות '+a.dec.map(d=>d.slice(2)).join(', '):''}`)})});
 }
