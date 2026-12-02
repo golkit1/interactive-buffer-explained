@@ -116,6 +116,9 @@ aside.drawer.open{transform:none}
 .favbtn{all:unset;cursor:pointer;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
 .favbtn[aria-pressed=true]{background:#f5c518;border-color:#d4a90f;color:#000}
 .favbtn:focus-visible{outline:2px solid var(--accent)}
+#sharedBar,#shareBox{flex-basis:100%;font-size:14px;padding:8px 12px;border-radius:6px;background:#fff6d6;border:1px solid #e8d27a;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#sharedBar[hidden],#shareBox[hidden]{display:none}
+#shareBox input{flex:1;min-width:240px;font:inherit;padding:4px 6px;direction:ltr}
 .card{position:relative}
 .card .star{position:absolute;top:8px;left:8px;font-size:18px;line-height:1;color:#f5c518;text-shadow:0 0 3px rgba(0,0,0,.6)}
 svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
@@ -148,7 +151,9 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
       <select id="fCou" aria-label="מדינה"></select>
             <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fYt"> רק עם יוטיוב</label>
       <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fFav"> ★ רק מועדפים <span id="favN"></span></label>
+      <button type="button" class="reset" id="shareFav">שיתוף המועדפים</button>
       <button class="reset" id="reset" type="button">איפוס</button>
+    <div id="sharedBar" hidden></div><div id="shareBox" hidden></div>
       <span class="count" id="count"></span>
     </div>
   </div>
@@ -189,6 +194,15 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
 const PL='PL0y_iwxmSWws1IUxrwfUdHDazWP1hDboB';
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('cp_favs')||'[]'))}catch(e){}
 function saveFav(){try{localStorage.setItem('cp_favs',JSON.stringify([...FAV]))}catch(e){}const el=document.getElementById('favN');if(el)el.textContent=FAV.size?`(${FAV.size})`:''}
+function sharedUI(){const b=document.getElementById('sharedBar');if(!b)return;if(!F.list){b.hidden=true;b.innerHTML='';return}
+  b.hidden=false;b.innerHTML=`<strong>רשימה משותפת: ${F.list.size} אלבומים</strong><button type="button" class="favbtn" id="sbSave">★ הוספה למועדפים שלי</button><button type="button" class="favbtn" id="sbClose">הצגת כל האלבומים</button>`;
+  sbSave.onclick=()=>{F.list.forEach(n=>FAV.add(n));saveFav();sbSave.textContent='נוסף למועדפים ✓';render()};
+  sbClose.onclick=()=>{F.list=null;sharedUI();render()}}
+function shareFavs(){const box=document.getElementById('shareBox');if(!FAV.size){box.hidden=false;box.innerHTML='אין עדיין מועדפים לשתף. מסמנים אלבום בכפתור "הוספה למועדפים" שבחלון שלו.';return}
+  const url=location.href.split('#')[0]+'#'+VIEW+'?list='+[...FAV].map(encodeURIComponent).join(',');
+  box.hidden=false;box.innerHTML=`<span>קישור לרשימת ${FAV.size} המועדפים שלך:</span><input id="shareUrl" readonly value="${url}"><button type="button" class="favbtn" id="shareCopy">העתקה</button><button type="button" class="favbtn" id="shareX">סגירה</button>`;
+  shareUrl.select();shareX.onclick=()=>{box.hidden=true};
+  shareCopy.onclick=async()=>{try{await navigator.clipboard.writeText(url);shareCopy.textContent='הועתק ✓'}catch(e){shareUrl.select();shareCopy.textContent='סמנו והעתיקו ידנית'}}}
 function toggleFav(n){FAV.has(n)?FAV.delete(n):FAV.add(n);saveFav()}
 const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],PR:['פוארטו ריקו',18.2,-66.5],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78]};
 const INS={synth:'סינתיסייזר (לא צוין דגם)',tape:'סרט מגנטי / קונקרט',computer:'מחשב',modular:'מודולרי',moog:'מוג',ems:'EMS / סינתי',serge:'סרג׳',buchla:'בוכלה',arp:'ARP',organ:'עוגב',ondes:'אונד מרטנו',roland:'רולנד',synclavier:'סינקלביר',trautonium:'טראוטוניום',theremin:'תרמין',yamaha:'ימאהה',fairlight:'פיירלייט',vocoder:'ווקודר',eml:'EML',korg:'קורג',putney:'פטני',oberheim:'אוברהיים',polyfusion:'פוליפיוז׳ן',rca:'RCA',mellotron:'מלוטרון',strings:'כלי קשת',winds:'כלי נשיפה',piano:'פסנתר',percussion:'כלי הקשה',voice:'קול',guitar:'גיטרה',orchestra:'תזמורת / אנסמבל',prepared:'פסנתר מוכן'};
@@ -199,7 +213,7 @@ const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'comp
 const mcol=m=>`var(--m-${m})`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CTX={radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
-let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false},VIEW='timeline',mapSel='',COMP=[];
+let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false,list:null},VIEW='timeline',mapSel='',COMP=[];
 
 fetch('catalog.json').then(r=>r.json()).then(d=>{DATA=d;d.forEach(a=>{a.g=a.g.concat(a.x||[]);a.m=med(a);BY[a.n]=a;a.blob=(a.n+' '+a.a+' '+a.t+' '+a.d+' '+a.l.join(' ')).toLowerCase()});
   d.forEach(a=>a.r.forEach(r=>{(BACK[r]=BACK[r]||[]).push(a.n)}));buildComp();init();fetch('covers.json').then(r=>r.json()).then(c=>{COV=c;if(VIEW==='catalog'||VIEW==='map')render()}).catch(()=>{})});
@@ -221,8 +235,8 @@ function init(){
   decades.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;F.dec.has(d)?F.dec.delete(d):F.dec.add(d);b.setAttribute('aria-pressed',F.dec.has(d));render()});
   [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou']].forEach(([id,k])=>document.getElementById(id).addEventListener('change',e=>{F[k]=e.target.value;render()}));
   fYt.addEventListener('change',()=>{F.yt=fYt.checked;render()});
-  fFav.addEventListener('change',()=>{F.fav=fFav.checked;render()});saveFav();
-  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false};q.value='';fYt.checked=false;fFav.checked=false;['fMed','fIns','fStu','fGen','fCou'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
+  fFav.addEventListener('change',()=>{F.fav=fFav.checked;render()});shareFav.addEventListener('click',shareFavs);saveFav();
+  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false,list:null};sharedUI();shareBox.hidden=true;q.value='';fYt.checked=false;fFav.checked=false;['fMed','fIns','fStu','fGen','fCou'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
   scrim.addEventListener('click',closeD);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
   window.addEventListener('hashchange',route);route();
 }
@@ -230,14 +244,14 @@ function pass(a){
   if(F.q&&!a.blob.includes(F.q))return false;
   if(F.dec.size&&!(a.dec.length?a.dec.some(d=>F.dec.has(d)):(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10)))))return false;
   if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
-  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; return true}
+  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; if(F.list&&!F.list.has(a.n))return false; return true}
 let OPEN='';
-function writeHash(){const p=new URLSearchParams();if(F.q)p.set('q',F.q);if(F.dec.size)p.set('dec',[...F.dec].join(','));['med','ins','stu','gen','cou'].forEach(k=>{if(F[k])p.set(k,F[k])});if(F.yt)p.set('yt','1');if(F.fav)p.set('fav','1');if(OPEN)p.set('a',OPEN);
+function writeHash(){const p=new URLSearchParams();if(F.q)p.set('q',F.q);if(F.dec.size)p.set('dec',[...F.dec].join(','));['med','ins','stu','gen','cou'].forEach(k=>{if(F[k])p.set(k,F[k])});if(F.yt)p.set('yt','1');if(F.fav)p.set('fav','1');if(F.list)p.set('list',[...F.list].join(','));if(OPEN)p.set('a',OPEN);
   const qs=p.toString();try{history.replaceState(null,'','#'+VIEW+(qs?'?'+qs:''))}catch(e){}}
 function applyParams(p){F.q=(p.get('q')||'').toLowerCase();q.value=p.get('q')||'';F.dec=new Set((p.get('dec')||'').split(',').filter(Boolean));
   decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',F.dec.has(b.dataset.d)));
   [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou']].forEach(([id,k])=>{F[k]=p.get(k)||'';document.getElementById(id).value=F[k]});
-  F.yt=p.get('yt')==='1';fYt.checked=F.yt;F.fav=p.get('fav')==='1';fFav.checked=F.fav}
+  F.yt=p.get('yt')==='1';fYt.checked=F.yt;F.fav=p.get('fav')==='1';fFav.checked=F.fav;F.list=p.get('list')?new Set(p.get('list').split(',').filter(Boolean)):null;sharedUI()}
 function route(){const raw=location.hash.slice(1);const [h,qs]=raw.split('?');VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
   let openA='';if(qs!==undefined){const p=new URLSearchParams(qs);applyParams(p);openA=p.get('a')||''}
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===VIEW?'page':'false'));
@@ -265,7 +279,7 @@ function drawTL(L){
   svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   for(let yr=1950;yr<=1990;yr+=5){svg.append('line').attr('class','gl').attr('x1',x(yr)).attr('x2',x(yr)).attr('y1',mt-6).attr('y2',H-6);svg.append('text').attr('x',x(yr)).attr('y',16).attr('text-anchor','middle').text(yr)}
   lanes.forEach((ln,i)=>{if(i)svg.append('line').attr('class','gl').attr('x1',mr).attr('x2',W-ml+8).attr('y1',ln.y).attr('y2',ln.y);
-    svg.append('text').attr('class','lane-label').attr('x',W-8).attr('y',ln.y+16).attr('text-anchor','start').text(ln.k==='?'?'לא זוהתה':CN[ln.k][0])});
+    svg.append('text').attr('class','lane-label').attr('x',W-8).attr('y',ln.y+16).attr('direction','rtl').attr('text-anchor','start').text(ln.k==='?'?'לא זוהתה':CN[ln.k][0])});
   lanes.forEach(ln=>{pack[ln.k].items.forEach(({a,r})=>{const yr=Math.min(Math.max(a.y0,1945),1992);const cy=ln.y+9+r*8,cx=x(yr);const era=eraOf(a);
       if(era)svg.append('line').attr('class','era').attr('x1',x(era)).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
       if(a.y1&&a.y1>a.y0)svg.append('line').attr('class','span').attr('x1',x(Math.min(a.y1,1992))).attr('x2',cx).attr('y1',cy).attr('y2',cy).attr('stroke',mcol(a.m));
