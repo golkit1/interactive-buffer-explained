@@ -226,7 +226,7 @@ function init(){
 }
 function pass(a){
   if(F.q&&!a.blob.includes(F.q))return false;
-  if(F.dec.size&&!a.dec.some(d=>F.dec.has(d))&&!(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10))))return false;
+  if(F.dec.size&&!(a.dec.length?a.dec.some(d=>F.dec.has(d)):(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10)))))return false;
   if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
   if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; return true}
 function route(){const h=location.hash.slice(1);VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
