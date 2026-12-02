@@ -77,7 +77,8 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <button id="vm1" data-m="fix" aria-pressed="true">1 · עומק קבוע</button>
 <button id="vm2" data-m="same" aria-pressed="false">2 · עומק לפי אותה מעטפת</button>
 <button id="vm3" data-m="two" aria-pressed="false">3 · שתי מעטפות</button>
-<button id="vm4" data-m="trem" aria-pressed="false">4 · טרמולו</button>
+<button id="vm4" data-m="tfix" aria-pressed="false">4 · טרמולו</button>
+<button id="vm5" data-m="trem" aria-pressed="false">5 · טרמולו עם עומק</button>
 </div>
 <div class="btns">
 <button class="go" id="vTrig">הפעלת אירוע</button>
@@ -140,9 +141,20 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 </g>
 <g fill="none" stroke="var(--ink)" stroke-width="1.6"><path d="M90 40V18H530V36" marker-end="url(#ar3)"/></g>
 <g fill="none" stroke="var(--env)" stroke-width="2"><line x1="478" y1="80" x2="478" y2="270" marker-end="url(#ar3)"/></g>
+<g id="tGV2">
 <g fill="none" stroke="var(--trem)" stroke-width="2">
 <line x1="144" y1="160" x2="226" y2="160" marker-end="url(#ar3)"/>
 <path d="M285 160H330V235H257V266" marker-end="url(#ar3)"/>
+</g>
+<polygon points="230,130 230,190 285,160" fill="var(--trem)" stroke="var(--trem)"/>
+<text x="246" y="165" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="257" y="210" text-anchor="middle" fill="var(--mute)" font-size="13">עומק טרמולו</text>
+<text id="tTD" x="257" y="122" text-anchor="middle" fill="var(--trem)" font-size="14">70%</text>
+<text x="342" y="222" direction="rtl" text-anchor="end" fill="var(--trem)" font-size="13">לכניסת המתח של מגבר 1</text>
+</g>
+<g id="tGDir" style="display:none">
+<path d="M144 160H257V266" fill="none" stroke="var(--trem)" stroke-width="2" marker-end="url(#ar3)"/>
+<text x="269" y="222" direction="rtl" text-anchor="end" fill="var(--trem)" font-size="13">לכניסת המתח של מגבר 1 – עומק מלא</text>
 </g>
 <rect id="tGate" x="30" y="40" width="120" height="40" rx="6" fill="var(--ink)" fill-opacity=".1" stroke="var(--ink)"/>
 <text x="90" y="65" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="500">טריגר</text>
@@ -154,11 +166,6 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <text x="110" y="156" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="500">מתנד</text>
 <text x="110" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="500">נמוך</text>
 <text x="110" y="212" text-anchor="middle" fill="var(--mute)" font-size="13">גל ממדל</text>
-<polygon points="230,130 230,190 285,160" fill="var(--trem)" stroke="var(--trem)"/>
-<text x="246" y="165" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
-<text x="257" y="210" text-anchor="middle" fill="var(--mute)" font-size="13">עומק טרמולו</text>
-<text id="tTD" x="257" y="122" text-anchor="middle" fill="var(--trem)" font-size="14">70%</text>
-<text x="342" y="222" direction="rtl" text-anchor="end" fill="var(--trem)" font-size="13">לכניסת המתח של מגבר 1</text>
 <circle cx="110" cy="290" r="40" fill="var(--bg)" stroke="var(--mute)"/>
 <text x="110" y="295" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="500">מתנד</text>
 <text x="110" y="348" text-anchor="middle" fill="var(--mute)" font-size="13">גל נשמע</text>
@@ -167,7 +174,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <text x="257" y="345" text-anchor="middle" fill="var(--mute)" font-size="13">טרמולו</text>
 <text id="tG" x="257" y="365" text-anchor="middle" fill="#9b90ff" font-size="14">הגבר 1.00</text>
 <polygon id="tv3" points="450,260 450,320 505,290" fill="var(--vol)" stroke="var(--vol)"/>
-<text x="466" y="295" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text id="tN3" x="466" y="295" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
 <text x="478" y="345" text-anchor="middle" fill="var(--mute)" font-size="13">מגבר עוצמה</text>
 <text x="640" y="295" text-anchor="middle" fill="var(--ink)" font-size="14">יציאה</text>
 </g>
@@ -215,8 +222,9 @@ function masters(){if(ctx)set(V.m.gain,sound?.25:0)}
 function toggleSound(){audio();if(!ctx)return;ctx.resume().catch(()=>{});sound=!sound;
   $('snd3').setAttribute('aria-pressed',sound);$('snd3').textContent=sound?'צליל פועל':'צליל כבוי';masters()}
 const Vs={ev:null,mode:'fix',saw:false,depth:10,rate:5.8,A:.3,D1:4,f:330,T2:3,D2:2.5,td:.7,off:0,ph:0,fired:false};
-const TR=()=>Vs.mode==='trem';
-function gainAt(ph){return TR()?1-Vs.td*(.5-.5*Math.sin(ph)):1}
+const TR=()=>Vs.mode==='trem'||Vs.mode==='tfix';
+const TD=()=>Vs.mode==='tfix'?1:Vs.td;
+function gainAt(ph){return TR()?1-TD()*(.5-.5*Math.sin(ph)):1}
 const V={};
 function buildV(){
   V.osc=ctx.createOscillator();V.osc.type=Vs.saw?'sawtooth':'sine';V.osc.frequency.value=Vs.f;
@@ -243,12 +251,12 @@ $('vTrig').onclick=trig;
 addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='vib'&&!e.repeat&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();trig()}});
 $('snd3').onclick=toggleSound;
 const VBASE={vDepth:10,vRate:5.8,vFreq:330,vT2:4.7,vD2:2.5,vTD:.7};
-const VPRE={fix:{vAtt:3,vDec:4},same:{vAtt:3,vDec:4},two:{vAtt:.3,vDec:6.1},trem:{vAtt:.3,vDec:6,vRate:5}};
+const VPRE={fix:{vAtt:3,vDec:4},same:{vAtt:3,vDec:4},two:{vAtt:.3,vDec:6.1},trem:{vAtt:.3,vDec:6,vRate:5},tfix:{vAtt:.3,vDec:6,vRate:5}};
 function vpre(m){const p={...VBASE,...VPRE[m]};for(const id in p){const el=$(id);el.value=p[id];el.dispatchEvent(new Event('input'))}}
 function vmode(m){vpre(m);Vs.mode=m;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);
   const vis=(id,on)=>{$(id).style.display=on?'':'none'};
   vis('vWDirect',m==='fix');vis('vWVca',m!=='fix');vis('vGVca3',m!=='fix');vis('vWE1to3',m==='same');
-  const t=m==='trem';vis('vGVib',!t);vis('vGTrm',t);vis('vDepthCtl',!t);vis('vTDCtl',t);
+  const t=m==='trem'||m==='tfix';vis('vGVib',!t);vis('vGTrm',t);vis('vDepthCtl',!t);vis('vTDCtl',m==='trem');vis('tGV2',m==='trem');vis('tGDir',m==='tfix');$('tN3').textContent=m==='tfix'?'2':'3';
   $('lRate').textContent=t?'קצב טרמולו':'קצב ויברטו';$('vLegW').textContent=t?'גל השמע':'סטיית התדר וגל השמע';
   $('vLegD').textContent=t?'הגבר מגבר 1':'עומק הוויברטו';$('vRDl').textContent=t?'הגבר מגבר 1':'סטיית תדר';
   vis('vBook',m==='same');vis('vBook1',m==='fix');document.querySelector('.main').classList.toggle('wide',m==='fix'||m==='same');requestAnimationFrame(sizeV);vis('vGEnv2',m==='two');vis('vWGate2',m==='two');vis('vTwoCtl',m==='two');vis('vLegE2',m==='two');
@@ -299,7 +307,7 @@ function drawV(t){
 function tickV(t,dt){
   Vs.ph=(Vs.ph+2*Math.PI*Vs.rate*dt)%(2*Math.PI);
   const[e1,e2,raw]=vAt(t),hz=Vs.depth*e2,p=e2*Math.sin(Vs.ph),g=gainAt(Vs.ph);
-  if(ctx){set(V.vol.gain,e1*(Vs.saw?.55:1));set(V.dev.gain,hz);set(V.tv.gain,TR()?1-Vs.td/2:1);set(V.td.gain,TR()?Vs.td/2:0)}
+  if(ctx){set(V.vol.gain,e1*(Vs.saw?.55:1));set(V.dev.gain,hz);set(V.tv.gain,TR()?1-TD()/2:1);set(V.td.gain,TR()?TD()/2:0)}
   Vs.vph=((Vs.vph||0)+40*(1+Math.min(.8,.06*Vs.depth)*p)*dt)%1e6;
   if(Vs.fired){vh.push({t,e1,e2,raw,p,g,vph:Vs.vph});while(vh.length&&t-vh[0].t>WIN+.2)vh.shift()}
   if(tab!=='vib')return;
