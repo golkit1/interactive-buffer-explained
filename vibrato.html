@@ -74,9 +74,9 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <div class="band">
 <div class="top">
 <div class="btns" role="group" aria-label="שלב">
-<button id="vm1" data-m="fix" aria-pressed="false">1 · עומק קבוע</button>
+<button id="vm1" data-m="fix" aria-pressed="true">1 · עומק קבוע</button>
 <button id="vm2" data-m="same" aria-pressed="false">2 · עומק לפי אותה מעטפת</button>
-<button id="vm3" data-m="two" aria-pressed="true">3 · שתי מעטפות</button>
+<button id="vm3" data-m="two" aria-pressed="false">3 · שתי מעטפות</button>
 </div>
 <div class="btns">
 <button class="go" id="vTrig">הפעלת אירוע</button>
@@ -171,7 +171,7 @@ function grid(x,W,H){x.strokeStyle='rgba(124,245,173,.12)';x.lineWidth=1;for(let
 function masters(){if(ctx)set(V.m.gain,sound?.25:0)}
 function toggleSound(){audio();if(!ctx)return;ctx.resume().catch(()=>{});sound=!sound;
   $('snd3').setAttribute('aria-pressed',sound);$('snd3').textContent=sound?'צליל פועל':'צליל כבוי';masters()}
-const Vs={ev:null,mode:'two',saw:false,depth:10,rate:5.8,A:.3,D1:4,f:330,T2:3,D2:2.5,off:0,ph:0,fired:false};
+const Vs={ev:null,mode:'fix',saw:false,depth:10,rate:5.8,A:.3,D1:4,f:330,T2:3,D2:2.5,off:0,ph:0,fired:false};
 const V={};
 function buildV(){
   V.osc=ctx.createOscillator();V.osc.type=Vs.saw?'sawtooth':'sine';V.osc.frequency.value=Vs.f;
@@ -255,7 +255,7 @@ function tickV(t,dt){
   $('vStage').textContent=stg;$('vRE').textContent=e1.toFixed(2);$('vRD').textContent=hz.toFixed(1)+' הרץ';$('vRS').textContent=stg;
   drawV(t);
 }
-vmode('two');
+vmode('fix');
 
 last=now();
 function tick(){WIN=Math.max(8,Math.max(Vs.A+Vs.D1,Vs.T2+Vs.D2)+1);const t=now(),dt=Math.min(.1,Math.max(0,t-last));last=t;tickV(t,dt);requestAnimationFrame(tick)}
