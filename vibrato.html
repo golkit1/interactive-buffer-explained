@@ -252,7 +252,7 @@ $('vTrig').onclick=trig;
 addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='vib'&&!e.repeat&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();trig()}});
 $('snd3').onclick=toggleSound;
 const VBASE={vDepth:10,vRate:5.8,vFreq:330,vT2:4.7,vD2:2.5,vTD:.7};
-const VPRE={fix:{vAtt:3,vDec:4},same:{vAtt:3,vDec:4},two:{vAtt:.3,vDec:6.1},trem:{vAtt:.3,vDec:6,vRate:5},tfix:{vAtt:.3,vDec:6,vRate:5}};
+const VPRE={fix:{vAtt:3,vDec:4},same:{vAtt:3,vDec:4},two:{vAtt:.3,vDec:6.1},trem:{vAtt:4,vDec:6.7,vRate:5},tfix:{vAtt:4,vDec:6.7,vRate:5}};
 function vpre(m){const p={...VBASE,...VPRE[m]};for(const id in p){const el=$(id);el.value=p[id];el.dispatchEvent(new Event('input'))}}
 function vmode(m){vpre(m);Vs.mode=m;for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);
   const vis=(id,on)=>{$(id).style.display=on?'':'none'};
