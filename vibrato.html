@@ -67,18 +67,23 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 .main.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.dia{gap:14px}.book{margin:0;flex:0 0 36%;text-align:center}.book img{width:100%;max-height:calc(100vh - 400px);object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}.book figcaption{font-size:13px;color:var(--mute);margin-top:4px}.dia svg{flex:1 1 0;min-width:0}
 @media(max-width:860px){.dia{flex-direction:column}}
 @media(max-width:860px){.dia svg{flex:none!important;width:100%!important;height:auto!important;max-height:none!important}}
+.groups{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}.grp{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 8px;background:var(--panel)}.grp .btns{margin:0}.gl{font-size:13px;font-weight:500;color:var(--mute);padding-inline:4px 2px;white-space:nowrap}
 </style>
 </head>
 <body>
 <section id="vib">
 <div class="band">
 <div class="top">
-<div class="btns" role="group" aria-label="שלב">
+<div class="groups">
+<div class="grp" role="group" aria-labelledby="gV"><span class="gl" id="gV">ויברטו</span><div class="btns">
 <button id="vm1" data-m="fix" aria-pressed="true">1 · עומק קבוע</button>
 <button id="vm2" data-m="same" aria-pressed="false">2 · עומק לפי אותה מעטפת</button>
 <button id="vm3" data-m="two" aria-pressed="false">3 · שתי מעטפות</button>
-<button id="vm4" data-m="tfix" aria-pressed="false">4 · טרמולו</button>
-<button id="vm5" data-m="trem" aria-pressed="false">5 · עומק טרמולו לפי אותה מעטפת</button>
+</div></div>
+<div class="grp" role="group" aria-labelledby="gT"><span class="gl" id="gT">טרמולו</span><div class="btns">
+<button id="vm4" data-m="tfix" aria-pressed="false">4 · עומק קבוע</button>
+<button id="vm5" data-m="trem" aria-pressed="false">5 · עומק לפי אותה מעטפת</button>
+</div></div>
 </div>
 <div class="btns">
 <button class="go" id="vTrig">הפעלת אירוע</button>
