@@ -106,6 +106,7 @@ aside.drawer.open{transform:none}
 .drawer dt{color:var(--muted)}
 .drawer dd{margin:0}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#dplayer iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin:0 0 14px;display:block}
 .links a{font-family:var(--f-display);font-weight:500;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
 .links a.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .desc{font-size:14px;line-height:1.6;white-space:pre-line;border-top:1px solid var(--line);padding-top:12px}
@@ -230,10 +231,18 @@ function pass(a){
   if(F.dec.size&&!(a.dec.length?a.dec.some(d=>F.dec.has(d)):(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10)))))return false;
   if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
   if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; return true}
-function route(){const h=location.hash.slice(1);VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
+let OPEN='';
+function writeHash(){const p=new URLSearchParams();if(F.q)p.set('q',F.q);if(F.dec.size)p.set('dec',[...F.dec].join(','));['med','ins','stu','gen','cou'].forEach(k=>{if(F[k])p.set(k,F[k])});if(F.yt)p.set('yt','1');if(F.fav)p.set('fav','1');if(OPEN)p.set('a',OPEN);
+  const qs=p.toString();try{history.replaceState(null,'','#'+VIEW+(qs?'?'+qs:''))}catch(e){}}
+function applyParams(p){F.q=(p.get('q')||'').toLowerCase();q.value=p.get('q')||'';F.dec=new Set((p.get('dec')||'').split(',').filter(Boolean));
+  decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',F.dec.has(b.dataset.d)));
+  [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou']].forEach(([id,k])=>{F[k]=p.get(k)||'';document.getElementById(id).value=F[k]});
+  F.yt=p.get('yt')==='1';fYt.checked=F.yt;F.fav=p.get('fav')==='1';fFav.checked=F.fav}
+function route(){const raw=location.hash.slice(1);const [h,qs]=raw.split('?');VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
+  let openA='';if(qs!==undefined){const p=new URLSearchParams(qs);applyParams(p);openA=p.get('a')||''}
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===VIEW?'page':'false'));
-  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+VIEW);render()}
-function render(){const L=DATA.filter(pass);count.textContent=`${L.length} מתוך ${DATA.length}`;
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+VIEW);render();if(openA&&BY[openA])openD(openA)}
+function render(){writeHash();const L=DATA.filter(pass);count.textContent=`${L.length} מתוך ${DATA.length}`;
   if(VIEW==='timeline')drawTL(L);else if(VIEW==='map')drawMap(L);else if(VIEW==='links')drawNet(L);else if(VIEW==='composers')drawComp(L);else drawGrid(L,grid)}
 function drawComp(L){const ok=new Set(L.map(a=>a.n));const list=COMP.filter(c=>[...c.own].some(n=>ok.has(n)));const el=document.getElementById('comp');
   if(!list.length){el.innerHTML='<div class="empty">אין מלחינים שמתאימים לסינון.</div>';return}
@@ -314,17 +323,17 @@ function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>
   const relw=(arr,fn)=>arr.filter(r=>BY[r]).map(r=>`<button type="button" data-n="${esc(r)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,30))}</button>${fn(r)?`<div class="why" dir="ltr" lang="en" style="text-align:left">“${esc(fn(r))}”</div>`:''}`).join('');
   const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
   drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
-  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a><a href="${yt}" target="_blank" rel="noopener">${a.yt?'האזנה ביוטיוב':'חיפוש בגוגל'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
+  <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a>${a.yt?'<button type="button" class="favbtn" id="dplay">▶ האזנה כאן</button>':''}<a href="${yt}" target="_blank" rel="noopener">${a.yt?'פתיחה ביוטיוב':'חיפוש בגוגל'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div><div id="dplayer"></div>
   <dl><dt>שנים</dt><dd><span dir="ltr">${yrs}</span></dd><dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
   ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
   ${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
   ${a.r.length?`<div style="font-size:13px;color:var(--muted)">ויטמן מפנה מכאן אל (עם המשפט שבו ההפניה מופיעה)</div><div class="rellist">${relw(a.r,r=>(a.ctx||{})[r])}</div>`:''}${back.length?`<div style="font-size:13px;color:var(--muted)">אלבומים שמפנים לכאן</div><div class="rellist">${relw(back,r=>(BY[r].ctx||{})[a.n])}</div>`:''}
   <div class="desc" dir="ltr" lang="en" style="text-align:left">${esc(a.d)}${a.d.length>=1590?' …':''}</div>`;
   drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');scrim.hidden=false;
-  dclose.onclick=closeD;dfav.onclick=()=>{toggleFav(a.n);const on=FAV.has(a.n);dfav.setAttribute('aria-pressed',on);dfav.textContent=on?'★ במועדפים':'☆ הוספה למועדפים';render()};drawer.querySelectorAll('.rel button,.rellist button').forEach(b=>b.onclick=()=>openD(b.dataset.n));dclose.focus();
+  dclose.onclick=closeD;OPEN=n;writeHash();if(window.dplay)dplay.onclick=()=>{dplayer.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${a.yt}?autoplay=1" title="נגן יוטיוב" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;dplay.remove()};dfav.onclick=()=>{toggleFav(a.n);const on=FAV.has(a.n);dfav.setAttribute('aria-pressed',on);dfav.textContent=on?'★ במועדפים':'☆ הוספה למועדפים';render()};drawer.querySelectorAll('.rel button,.rellist button').forEach(b=>b.onclick=()=>openD(b.dataset.n));dclose.focus();
   document.querySelectorAll('#tl .dot').forEach(c=>c.classList.remove('sel'));
 }
-function closeD(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.hidden=true}
+function closeD(){if(window.dplayer)dplayer.innerHTML='';OPEN='';writeHash();drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.hidden=true}
 window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(render,200)});
 </script>
 
