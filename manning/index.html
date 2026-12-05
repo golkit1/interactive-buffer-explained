@@ -147,8 +147,8 @@ aside.drawer.open{transform:none}
 .links a.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .favbtn[aria-pressed=true]{background:#f5c518;border-color:#d4a90f;color:#000}
 .chrow{display:flex;flex-direction:column;gap:4px}
-.chrow button{all:unset;cursor:pointer;font-size:15px}
-.chrow button:hover{color:var(--accent)}
+.chrow button[data-goch]{all:unset;cursor:pointer;font-size:15px}
+.chrow button[data-goch]:hover{color:var(--accent)}
 .chrow b{font-family:var(--f-m);font-weight:500;color:var(--muted)}
 .chblock{padding:6px 0;border-bottom:1px solid var(--line)}
 .ref{font-size:14px;color:var(--muted);padding:4px 0 0 0;padding-inline-start:14px}
@@ -161,7 +161,10 @@ aside.drawer.open{transform:none}
 <style>
 .bookbtn{cursor:pointer;display:inline-flex;align-items:center}
 .bookbtn.ok{border-color:var(--accent);color:var(--accent)}
-.viewp{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--accent);border-radius:6px;padding:2px 8px;margin-inline-start:6px;cursor:pointer;min-height:28px}
+.viewp{font:inherit;font-family:var(--f-d);font-weight:500;font-size:14px;background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px;white-space:nowrap;flex:none}
+.viewp:hover{filter:brightness(1.1)}
+.ref{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;padding-inline-start:14px;border-top:1px dashed var(--line)}
+.ref .rt{display:flex;flex-direction:column}
 .viewer{position:fixed;inset:0;z-index:30;background:rgba(10,12,16,.85);display:flex;flex-direction:column}
 .vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .vbar button{font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
@@ -269,8 +272,8 @@ function render(){
 }
 function openDrawer(d){
   const q=encodeURIComponent(`${d.c} ${d.t}`),k=key(d),f=favs.has(k);
-  const vb=r=>`<button class="viewp" data-p="${r.p}" data-w="${esc(r.w||'')}">הצגת העמוד</button>`;
-  const refHtml=r=>r.para===undefined?`<div class="ref"><b>עמ׳ ${r.p}</b> ${vb(r)}</div>`:`<div class="ref"><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos} ${vb(r)}<span class="ow" dir="ltr">${esc(r.w)}…</span></div>`;
+  const vb=r=>`<button class="viewp" data-p="${r.p}" data-w="${esc(r.w||'')}" aria-label="פתיחת עמוד ${r.p} מהספר">פתיחת העמוד ←</button>`;
+  const refHtml=r=>r.para===undefined?`<div class="ref"><span class="rt"><span><b>עמ׳ ${r.p}</b></span></span>${vb(r)}</div>`:`<div class="ref"><span class="rt"><span><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos}</span><span class="ow" dir="ltr">${esc(r.w)}…</span></span>${vb(r)}</div>`;
   const refs=d.r||d.p.map(p=>({p}));
   const chs=d.ch.map(n=>{const end=n===22?409:CH[n][2];const rs=refs.filter(r=>r.p>=CH[n-1][2]&&r.p<end);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · ${esc(CH[n-1][1])}</button>${rs.map(refHtml).join('')}</div>`}).join('');
   const ysrc={disc:'לפי רשימת התקליטים',text:'לפי גוף הספר',knowledge:'הספר לא מציין שנה – לפי ידע כללי'}[d.ys]||'';
