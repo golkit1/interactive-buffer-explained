@@ -85,6 +85,7 @@ nav.tabs a:hover{border-color:var(--line);color:var(--ink)}
       <option value="r">רוק ופופ</option>
     </select>
     <button class="chip" id="favOnly" aria-pressed="false">★ מועדפים</button>
+    <label class="chip bookbtn" id="bookLbl"><input type="file" id="bookFile" accept="application/pdf" hidden><span id="bookTxt">טעינת הספר שלי</span></label>
     <button class="reset" id="reset">ניקוי</button>
     <span class="count" id="count"></span>
   </div>
@@ -157,6 +158,25 @@ aside.drawer.open{transform:none}
 .about small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:6px;vertical-align:2px}
 </style>
+<style>
+.bookbtn{cursor:pointer;display:inline-flex;align-items:center}
+.bookbtn.ok{border-color:var(--accent);color:var(--accent)}
+.viewp{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--accent);border-radius:6px;padding:2px 8px;margin-inline-start:6px;cursor:pointer;min-height:28px}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(10,12,16,.85);display:flex;flex-direction:column}
+.vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vbar button{font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.vbar .vt{font-family:var(--f-m);font-size:14px;color:var(--muted);margin-inline-start:auto}
+.vscroll{flex:1;overflow:auto;display:flex;justify-content:center;padding:16px}
+.vpage{position:relative;align-self:flex-start;box-shadow:0 4px 30px rgba(0,0,0,.4);background:#fff}
+.vpage canvas{display:block}
+.hl{position:absolute;background:rgba(255,213,0,.38);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
+.pm{position:absolute;width:6px;background:var(--accent);border-radius:3px;pointer-events:none}
+.vmsg{color:#fff;padding:40px;text-align:center}
+</style>
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="עמוד מהספר">
+  <div class="vbar"><button id="vclose">סגירה</button><button id="vprev">העמוד הקודם</button><button id="vnext">העמוד הבא</button><button id="vzoom">הגדלה</button><span class="vt" id="vtitle"></span></div>
+  <div class="vscroll" id="vscroll"></div>
+</div>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="פרטי יצירה"></aside>
 
@@ -249,7 +269,8 @@ function render(){
 }
 function openDrawer(d){
   const q=encodeURIComponent(`${d.c} ${d.t}`),k=key(d),f=favs.has(k);
-  const refHtml=r=>r.para===undefined?`<div class="ref"><b>עמ׳ ${r.p}</b></div>`:`<div class="ref"><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos}<span class="ow" dir="ltr">${esc(r.w)}…</span></div>`;
+  const vb=r=>`<button class="viewp" data-p="${r.p}" data-w="${esc(r.w||'')}">הצגת העמוד</button>`;
+  const refHtml=r=>r.para===undefined?`<div class="ref"><b>עמ׳ ${r.p}</b> ${vb(r)}</div>`:`<div class="ref"><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos} ${vb(r)}<span class="ow" dir="ltr">${esc(r.w)}…</span></div>`;
   const refs=d.r||d.p.map(p=>({p}));
   const chs=d.ch.map(n=>{const end=n===22?409:CH[n][2];const rs=refs.filter(r=>r.p>=CH[n-1][2]&&r.p<end);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · ${esc(CH[n-1][1])}</button>${rs.map(refHtml).join('')}</div>`}).join('');
   const ysrc={disc:'לפי רשימת התקליטים',text:'לפי גוף הספר',knowledge:'הספר לא מציין שנה – לפי ידע כללי'}[d.ys]||'';
@@ -264,6 +285,7 @@ function openDrawer(d){
   $('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('dclose').focus();
   $('dclose').onclick=closeDrawer;
   $('dfav').onclick=()=>{favs.has(k)?favs.delete(k):favs.add(k);saveFavs();openDrawer(d);render()};
+  $('drawer').querySelectorAll('.viewp').forEach(b=>b.onclick=()=>openPage(+b.dataset.p,b.dataset.w,d.t));
   $('drawer').querySelectorAll('[data-goch]').forEach(b=>b.onclick=()=>{closeDrawer();location.hash='#chapters';setTimeout(()=>{const e=document.querySelector(`details[data-ch="${b.dataset.goch}"]`);if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}},50)});
 }
 function closeDrawer(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true}
@@ -286,7 +308,67 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   $('stats').innerHTML=`<span><b>${D.length}</b>יצירות ואלבומים</span><span><b>${inT}</b>נדונים בגוף הספר</span><span><b>${D.filter(d=>d.n).length}</b>עם תקציר מהספר</span><span><b>${comps}</b>יוצרים</span><span><b>${dated}</b>עם שנה, ${Math.min(...D.filter(d=>d.y).map(d=>d.y))}–${Math.max(...D.map(d=>d.y||0))}</span>`;
   render();
 }).catch(()=>{$('v-chapters').innerHTML='<p class="empty-msg">טעינת הנתונים נכשלה.</p>'});
+
+/* ---- book viewer: reads the user's own PDF copy locally ---- */
+let PDF=null,cur={p:0,w:'',t:''},zoom=1;
+const b2pdf=bp=>bp<=132?bp+11:bp+23;
+const DBN='manning-book';
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function saveBook(buf){try{const db=await idb();db.transaction('f','readwrite').objectStore('f').put(buf,'book')}catch(e){}}
+async function loadSaved(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('book');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+function libReady(){return window.pdfjsLib?Promise.resolve():new Promise((res,rej)=>{let n=0;const t=setInterval(()=>{if(window.pdfjsLib){clearInterval(t);res()}else if(++n>100){clearInterval(t);rej()}},100)})}
+async function useBook(buf,save){
+  $('bookTxt').textContent='טוען את הספר…';
+  try{await libReady();
+    PDF=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+    $('bookLbl').classList.add('ok');
+    $('bookTxt').textContent=PDF.numPages===497?'הספר טעון':'הספר טעון (מהדורה אחרת? ייתכן שהעמודים לא יתאימו)';
+    if(save)saveBook(buf);
+  }catch(e){PDF=null;$('bookTxt').textContent='טעינת הספר נכשלה – נסה שוב'}
+}
+$('bookFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;useBook(await f.arrayBuffer(),true)});
+loadSaved().then(b=>{if(b)useBook(b,false)});
+const nrm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+async function renderPage(){
+  const box=$('vscroll');box.innerHTML='<p class="vmsg">טוען את העמוד…</p>';
+  const n=b2pdf(cur.p);$('vtitle').textContent=`עמ׳ ${cur.p} בספר`;
+  try{
+    const page=await PDF.getPage(n);
+    const base=page.getViewport({scale:1});
+    const fit=Math.min((box.clientWidth-32)/base.width,2.2);
+    const vp=page.getViewport({scale:fit*zoom*(window.devicePixelRatio||1)});
+    const css=1/(window.devicePixelRatio||1);
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=vp.width*css+'px';c.style.height=vp.height*css+'px';
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const wrap=document.createElement('div');wrap.className='vpage';wrap.appendChild(c);
+    const tc=await page.getTextContent();
+    const items=tc.items.filter(i=>i.str&&i.str.trim());
+    const rect=i=>{const t=pdfjsLib.Util.transform(vp.transform,i.transform);const h=Math.hypot(t[2],t[3]);return {x:t[4]*css,y:(t[5]-h)*css,w:i.width*vp.scale*css,h:h*1.15*css}};
+    const add=(cls,r,extra)=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:(extra?6:r.w)+'px',height:r.h+'px'});wrap.appendChild(d)};
+    // title words
+    const tw=cur.t.replace(/\(.*?\)/g,'').split(/[\s\-–:]+/).map(nrm).filter(w=>w.length>=4);
+    let first=null;
+    if(tw.length)for(const i of items){const s=nrm(i.str);if(tw.some(w=>s.includes(w))){const r=rect(i);add('hl',r);if(!first)first=r}}
+    // paragraph start marker from opening words
+    if(cur.w){let acc='',map=[];items.forEach((i,k)=>{const s=nrm(i.str);for(const ch of s){acc+=ch;map.push(k)}});
+      const key=nrm(cur.w).slice(0,24),at=acc.indexOf(key);
+      if(at>=0){const r=rect(items[map[at]]);const m={x:c.width*css+6,y:r.y,w:6,h:r.h*3};add("pm",m,true);first=r}}
+    box.innerHTML='';box.appendChild(wrap);
+    if(first)box.scrollTop=Math.max(0,first.y-80);
+  }catch(e){box.innerHTML='<p class="vmsg">לא הצלחתי להציג את העמוד.</p>'}
+}
+function openPage(p,w,t){
+  if(!PDF){$('bookFile').click();return}
+  cur={p,w,t};zoom=1;$('viewer').hidden=false;renderPage();$('vclose').focus();
+}
+$('vclose').onclick=()=>{$('viewer').hidden=true};
+$('vprev').onclick=()=>{if(cur.p>1){cur.p--;cur.w='';renderPage()}};
+$('vnext').onclick=()=>{if(cur.p<408){cur.p++;cur.w='';renderPage()}};
+$('vzoom').onclick=()=>{zoom=zoom===1?1.6:1;$('vzoom').textContent=zoom===1?'הגדלה':'הקטנה';renderPage()};
+document.addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='Escape'){$('viewer').hidden=true;e.stopPropagation()}if(e.key==='ArrowLeft')$('vnext').click();if(e.key==='ArrowRight')$('vprev').click()},true);
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </body>
 </html>
