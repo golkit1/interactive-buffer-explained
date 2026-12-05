@@ -149,6 +149,10 @@ aside.drawer.open{transform:none}
 .chrow button{all:unset;cursor:pointer;font-size:15px}
 .chrow button:hover{color:var(--accent)}
 .chrow b{font-family:var(--f-m);font-weight:500;color:var(--muted)}
+.chblock{padding:6px 0;border-bottom:1px solid var(--line)}
+.ref{font-size:14px;color:var(--muted);padding:4px 0 0 0;padding-inline-start:14px}
+.ref b{font-family:var(--f-m);font-weight:500;color:var(--ink)}
+.ow{display:block;font-family:var(--f-m);font-size:12px;color:var(--muted);text-align:right;margin-top:1px}
 .about{font-size:17px;line-height:1.65;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:6px;padding:12px 14px;margin:4px 0 6px}
 .about small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:6px;vertical-align:2px}
@@ -245,14 +249,16 @@ function render(){
 }
 function openDrawer(d){
   const q=encodeURIComponent(`${d.c} ${d.t}`),k=key(d),f=favs.has(k);
-  const chs=d.ch.map(n=>{const pg=d.p.filter(p=>p>=CH[n-1][2]&&(n===22||p<CH[n][2]));return `<button data-goch="${n}"><b>פרק ${n}</b> · ${esc(CH[n-1][1])}${pg.length?` <b>(עמ׳ ${pg.join(', ')})</b>`:''}</button>`}).join('');
+  const refHtml=r=>r.para===undefined?`<div class="ref"><b>עמ׳ ${r.p}</b></div>`:`<div class="ref"><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos}<span class="ow" dir="ltr">${esc(r.w)}…</span></div>`;
+  const refs=d.r||d.p.map(p=>({p}));
+  const chs=d.ch.map(n=>{const end=n===22?409:CH[n][2];const rs=refs.filter(r=>r.p>=CH[n-1][2]&&r.p<end);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · ${esc(CH[n-1][1])}</button>${rs.map(refHtml).join('')}</div>`}).join('');
   const ysrc={disc:'לפי רשימת התקליטים',text:'לפי גוף הספר',knowledge:'הספר לא מציין שנה – לפי ידע כללי'}[d.ys]||'';
   $('drawer').innerHTML=`<button class="close" id="dclose">סגירה</button>
    <div class="yr">${esc(yearLabel(d))}</div><h3 dir="auto">${esc(d.t)}</h3><p class="sub" dir="auto">${esc(who(d))}</p>
    ${ysrc?`<p class="note">שנה: ${esc(ysrc)}</p>`:''}
    <div class="links"><a class="pri" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">האזנה ביוטיוב</a><a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">ספוטיפיי</a><a href="https://www.discogs.com/search/?q=${q}&type=all" target="_blank" rel="noopener">דיסקוגס</a><button class="favbtn" id="dfav" aria-pressed="${f}">${f?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
    ${d.n?`<h4>מה הספר מספר</h4><div class="about">${esc(d.n)}<small>תקציר במילים שלנו של הדיון בספר, לא ציטוט.</small></div>`:''}
-   <h4>איפה בספר</h4>${d.ch.length?`<div class="chrow">${chs}</div>`:'<p class="note">מופיע רק ברשימת התקליטים שבסוף הספר.</p>'}
+   <h4>איפה בספר</h4>${d.ch.length?'<p class="note" style="margin:0 0 4px">מספר הפסקה נספר מתחילת העמוד, ומתחתיו מילות הפתיחה של הפסקה.</p>':''}${d.ch.length?`<div class="chrow">${chs}</div>`:'<p class="note">מופיע רק ברשימת התקליטים שבסוף הספר.</p>'}
    ${d.rec.length?`<h4>תקליטים (לפי הספר)</h4><ul>${d.rec.map(r=>`<li class="lt" dir="ltr" style="text-align:right">${esc(r)}</li>`).join('')}</ul>`:''}
    ${d.cd.length?`<h4>דיסקים מומלצים (לפי הספר)</h4><ul>${d.cd.map(r=>`<li class="lt" dir="ltr" style="text-align:right">${esc(r)}</li>`).join('')}</ul>`:''}`;
   $('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('dclose').focus();
