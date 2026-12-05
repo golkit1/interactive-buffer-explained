@@ -45,7 +45,8 @@ h1{font-family:var(--f-d);font-weight:800;font-size:clamp(30px,4.6vw,48px);line-
 </style>
 <header class="top wrap">
   <h1>אטלס ההאזנה של מאנינג</h1>
-  <p class="lede">כל היצירות, ההקלטות והאלבומים שמופיעים בספר „מוזיקה אלקטרונית וממוחשבת” של פיטר מאנינג (מהדורת 2004) – לפי הפרק שבו הם נדונים ולפי שנת היצירה. לחיצה על יצירה פותחת תקציר של מה שהספר מספר עליה (מסומן בנקודה), ולחיצה על עמודה בגרף מסננת לשנה אחת.</p>
+  <p class="bookline"><b>Electronic and Computer Music</b> · Peter Manning · Revised and Expanded Edition, 2004</p>
+  <p class="lede">כל היצירות, ההקלטות והאלבומים שמופיעים בספר – לפי הפרק שבו הם נדונים ולפי שנת היצירה. לחיצה על יצירה פותחת תקציר של מה שהספר מספר עליה (מסומן בנקודה), ולחיצה על עמודה בגרף מסננת לשנה אחת.</p>
   <div class="stats" id="stats"></div>
   <div class="hist"><div class="fig" id="fig"></div><div class="legend" id="legend"></div></div>
 </header>
@@ -93,6 +94,9 @@ nav.tabs a:hover{border-color:var(--line);color:var(--ink)}
 
 <style>
 main{padding-block:18px 70px}
+.en{unicode-bidi:isolate}
+.bookline{margin:10px 0 0;font-family:var(--f-d);font-size:18px;direction:ltr;text-align:right}
+.bookline b{font-weight:700}
 .part{margin:26px 0 6px;font-family:var(--f-d);font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .part::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--pc)}
 details.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;border-inline-start:4px solid var(--pc,var(--pn))}
@@ -117,6 +121,9 @@ details.sec.empty{opacity:.55}
 .yhead{font-family:var(--f-d);font-weight:700;font-size:22px;margin:22px 0 4px;display:flex;gap:10px;align-items:baseline}
 .yhead small{font-family:var(--f-m);font-weight:400;font-size:13px;color:var(--muted)}
 .dec{font-family:var(--f-d);font-weight:800;font-size:34px;margin:34px 0 0;color:var(--muted);border-bottom:2px solid var(--line)}
+.csort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.cgroup{font-family:var(--f-d);font-size:20px;margin:22px 0 8px}
+.cgroup small{font-family:var(--f-m);font-size:13px;color:var(--muted);font-weight:400}
 .complist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start}
 .complist details.sec{margin:0}
 .note{font-size:14px;color:var(--muted);max-width:75ch}
@@ -185,7 +192,8 @@ aside.drawer.open{transform:none}
 
 <script>
 {
-const CH=[[1,'הרקע עד 1945',3,0],[2,'פריז והמוזיקה הקונקרטית',19,1],[3,'קלן והמוזיקה האלקטרונית',39,1],[4,'מילאנו ושאר אירופה',68,1],[5,'אמריקה',74,1],[6,'הסינתסייזר הנשלט במתח',101,2],[7,'יצירות לסרט הקלטה',135,3],[8,'מוזיקה אלקטרונית חיה',157,3],[9,'מוזיקה אלקטרונית ברוק ובפופ',168,3],[10,'יסודות המוזיקה הממוחשבת',181,4],[11,'מטכנולוגיית מחשבים ליצירתיות מוזיקלית',197,4],[12,'מהפכת המיקרו־מעבד',217,4],[13,'מאפייני השמע הדיגיטלי',245,5],[14,'התפתחות פרוטוקול התקשורת מידי',263,6],[15,'מאנלוגי לדיגיטלי: התפתחות חומרת מידי',279,6],[16,'ממיקרו־מחשב למחשב מוזיקלי: ממד המידי',312,6],[17,'אופקים חדשים לטכנולוגיות מבוססות מידי',329,6],[18,'מחשבים אישיים ועיבוד צליל',347,7],[19,'תחנות עבודה מוזיקליות וארכיטקטורות מחשוב',361,7],[20,'בקרי ביצוע',377,8],[21,'אופקים חדשים בתוכנות סינתזה ועיבוד אותות',386,8],[22,'סיכום',401,8]];
+const CH=[[1,'הרקע עד 1945',3,0,"The Background to 1945"],[2,'פריז והמוזיקה הקונקרטית',19,1,"Paris and Musique Concr\u00e8te"],[3,'קלן והמוזיקה האלקטרונית',39,1,"Cologne and Elektronische Musik"],[4,'מילאנו ושאר אירופה',68,1,"Milan and Elsewhere in Europe"],[5,'אמריקה',74,1,"America"],[6,'הסינתסייזר הנשלט במתח',101,2,"The Voltage-Controlled Synthesizer"],[7,'יצירות לסרט הקלטה',135,3,"Works for Tape"],[8,'מוזיקה אלקטרונית חיה',157,3,"Live Electronic Music"],[9,'מוזיקה אלקטרונית ברוק ובפופ',168,3,"Rock and Pop Electronic Music"],[10,'יסודות המוזיקה הממוחשבת',181,4,"The Foundations of Computer Music"],[11,'מטכנולוגיית מחשבים ליצירתיות מוזיקלית',197,4,"From Computer Technology to Musical Creativity"],[12,'מהפכת המיקרו־מעבד',217,4,"The Microprocessor Revolution"],[13,'מאפייני השמע הדיגיטלי',245,5,"The Characteristics of Digital Audio"],[14,'התפתחות פרוטוקול התקשורת מידי',263,6,"The Development of the MIDI Communications Protocol"],[15,'מאנלוגי לדיגיטלי: התפתחות חומרת מידי',279,6,"From Analog to Digital: The Evolution of MIDI Hardware"],[16,'ממיקרו־מחשב למחשב מוזיקלי: ממד המידי',312,6,"From Microcomputer to Music Computer: The MIDI Dimension"],[17,'אופקים חדשים לטכנולוגיות מבוססות מידי',329,6,"New Horizons for MIDI-based Technologies"],[18,'מחשבים אישיים ועיבוד צליל',347,7,"Personal Computers and Sound Processing"],[19,'תחנות עבודה מוזיקליות וארכיטקטורות מחשוב',361,7,"Music Workstations and Related Computing Architectures"],[20,'בקרי ביצוע',377,8,"Performance Controllers"],[21,'אופקים חדשים בתוכנות סינתזה ועיבוד אותות',386,8,"New Horizons in Synthesis and Signal Processing Software"],[22,'סיכום',401,8,"Conclusion"]];
+const PARTS_EN=['','I. Developments from 1945 to 1960','II. New Horizons in Electronic Design','III. The Electronic Repertory from 1960','IV. The Digital Revolution to 1980','V. Digital Audio','VI. MIDI','VII. Desktop Synthesis and Signal Processing','VIII. The Expanding Perspective'];
 const PARTS=['פתיחה','חלק א׳ – התפתחויות 1945–1960','חלק ב׳ – אופקים חדשים בתכנון אלקטרוני','חלק ג׳ – הרפרטואר האלקטרוני מ־1960','חלק ד׳ – המהפכה הדיגיטלית עד 1980','חלק ה׳ – שמע דיגיטלי','חלק ו׳ – מידי','חלק ז׳ – סינתזה ועיבוד אותות שולחניים','חלק ח׳ – הפרספקטיבה המתרחבת'];
 const PCOL=['--p0','--p1','--p2','--p3','--p4','--p5','--p5','--p5','--p8'];
 const partOf=n=>CH[n-1][3];
@@ -217,10 +225,10 @@ const byYear=(a,b)=>(a.y||9999)-(b.y||9999)||a.c.localeCompare(b.c)||a.t.localeC
 
 function renderChapters(L){
   let h='',lastPart=-1;
-  for(const [n,name,start,part] of CH){
-    if(part!==lastPart){h+=`<div class="part" style="--pc:var(${PCOL[part]})">${esc(PARTS[part])}</div>`;lastPart=part}
+  for(const [n,name,start,part,en] of CH){
+    if(part!==lastPart){h+=`<div class="part" style="--pc:var(${PCOL[part]})">${part?`<span dir="ltr">${esc(PARTS_EN[part])}</span>`:'Chapter 1'}</div>`;lastPart=part}
     const items=L.filter(d=>d.ch.includes(n)).sort(byYear);
-    h+=`<details class="sec${items.length?'':' empty'}" style="--pc:${pc(n)}" data-ch="${n}"><summary><span class="n">${n}</span><span class="tt">${esc(name)}<small>מעמוד ${start}</small></span><span class="k">${items.length} יצירות</span></summary><div class="rows">${items.length?items.map(d=>row(d,false)).join(''):'<p class="note" style="padding:8px">אין בפרק הזה יצירות או הקלטות מוזכרות.</p>'}</div></details>`;
+    h+=`<details class="sec${items.length?'':' empty'}" style="--pc:${pc(n)}" data-ch="${n}"><summary><span class="n">${n}</span><span class="tt"><span dir="ltr" class="en">${esc(en)}</span><small>${esc(name)} · מעמוד ${start}</small></span><span class="k">${items.length} יצירות</span></summary><div class="rows">${items.length?items.map(d=>row(d,false)).join(''):'<p class="note" style="padding:8px">אין בפרק הזה יצירות או הקלטות מוזכרות.</p>'}</div></details>`;
   }
   const rest=L.filter(d=>!d.ch.length).sort((a,b)=>a.c.localeCompare(b.c)||byYear(a,b));
   h+=`<div class="part" style="--pc:var(--pn)">ברשימת התקליטים בלבד</div><details class="sec" style="--pc:var(--pn)"><summary><span class="n">—</span><span class="tt">יצירות שלא נדונות בגוף הטקסט<small>ממוינות לפי יוצר; בעיקר רשימת הדיסקים המומלצים</small></span><span class="k">${rest.length} יצירות</span></summary><div class="rows">${rest.map(d=>row(d,false)).join('')}</div></details>`;
@@ -237,11 +245,33 @@ function renderTimeline(L){
   }
   $('v-timeline').innerHTML=h||'<p class="empty-msg">אין תוצאות.</p>';
 }
+let csort='count';
+const BANDS=new Set(['ABBA','AMM','Can','Kraftwerk','Pink Floyd','Soft Machine','Tangerine Dream','Matching Moles','Velvet Underground','Village People','Aphex Twin','Sylvester','Musica Elettronica Viva','Gruppo di Improvvisazione Nuova Consonanza','Emerson Lake and Palmer','Frank Zappa and the Mothers of Invention','Grandmaster Flash and The Furious Five','Yes (Rick Wakeman)','Afrika Bambaataa']);
+const surname=c=>{if(c.startsWith('The ')||BANDS.has(c))return c.replace(/^The /,'');const w=c.replace(/\s*\(.*\)/,'').split(' ');const i=w.findIndex((x,k)=>k>0&&/^(de|De|La|Le|von|van)$/.test(x));return (i>0?w.slice(i):w.slice(-1)).join(' ')};
 function renderComposers(L){
   const M=new Map();for(const d of L){if(!M.has(d.c))M.set(d.c,[]);M.get(d.c).push(d)}
-  const A=[...M].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
-  $('v-composers').innerHTML=A.length?`<div class="complist">${A.map(([c,ws])=>{const chs=[...new Set(ws.flatMap(d=>d.ch))].sort((a,b)=>a-b);return `<details class="sec" style="--pc:${chs.length?pc(chs[0]):'var(--pn)'}"><summary><span class="tt">${esc(c)}<small>${chs.length?'פרקים '+chs.join(', '):'רשימת תקליטים בלבד'}</small></span><span class="k">${ws.length}</span></summary><div class="rows">${ws.sort(byYear).map(d=>row(d)).join('')}</div></details>`}).join('')}</div>`:'<p class="empty-msg">אין תוצאות.</p>';
+  const first=ws=>Math.min(...ws.map(d=>d.y||9999));
+  let A=[...M];
+  const card=([c,ws])=>{const chs=[...new Set(ws.flatMap(d=>d.ch))].sort((a,b)=>a-b);const k=ws[0].k;const fy=first(ws);return `<details class="sec" style="--pc:${chs.length?pc(chs[0]):'var(--pn)'}"><summary><span class="tt"><bdi>${esc(c)}</bdi><small>${k?esc(k)+' · ':''}${chs.length?'פרקים '+chs.join(', '):'רשימת תקליטים בלבד'}${fy<9999?' · מ־'+fy:''}</small></span><span class="k">${ws.length}</span></summary><div class="rows">${ws.sort(byYear).map(d=>row(d)).join('')}</div></details>`};
+  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ מוצא'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(!A.length)body='<p class="empty-msg">אין תוצאות.</p>';
+  else if(csort==='country'){
+    const G=new Map();for(const x of A){const k=x[1][0].k||'לא ידוע';if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
+    const GS=[...G].sort((a,b)=>(a[0]==='לא ידוע')-(b[0]==='לא ידוע')||b[1].length-a[1].length||a[0].localeCompare(b[0],'he'));
+    body=GS.map(([k,xs])=>`<h3 class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></h3><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div>`).join('');
+  }else{
+    if(csort==='az')A.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0])));
+    else if(csort==='year')A.sort((a,b)=>first(a[1])-first(b[1])||surname(a[0]).localeCompare(surname(b[0])));
+    else A.sort((a,b)=>b[1].length-a[1].length||surname(a[0]).localeCompare(surname(b[0])));
+    if(csort==='az'){const G=new Map();for(const x of A){const l=surname(x[0])[0].toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
+      body=[...G].map(([l,xs])=>`<h3 class="cgroup" dir="ltr">${esc(l)}</h3><div class="complist">${xs.map(card).join('')}</div>`).join('');}
+    else body=`<div class="complist">${A.map(card).join('')}</div>`;
+  }
+  $('v-composers').innerHTML=ctl+body;
+  $('v-composers').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{csort=b.dataset.cs;try{localStorage.setItem('manning-csort',csort)}catch(e){}renderComposers(filtered())});
 }
+try{csort=localStorage.getItem('manning-csort')||'count'}catch(e){}
 function drawHist(){
   const s=$('fig');const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const L=filtered().filter(d=>d.y),y0=1910,y1=1996,pad=26,bw=(W-16)/(y1-y0);
@@ -275,7 +305,7 @@ function openDrawer(d){
   const vb=r=>`<button class="viewp" data-p="${r.p}" data-w="${esc(r.w||'')}" aria-label="פתיחת עמוד ${r.p} מהספר">פתיחת העמוד ←</button>`;
   const refHtml=r=>r.para===undefined?`<div class="ref"><span class="rt"><span><b>עמ׳ ${r.p}</b></span></span>${vb(r)}</div>`:`<div class="ref"><span class="rt"><span><b>עמ׳ ${r.p}</b> · ${r.para===0?'בהמשך הפסקה מהעמוד הקודם':'פסקה '+r.para+', '+r.pos}</span><span class="ow" dir="ltr">${esc(r.w)}…</span></span>${vb(r)}</div>`;
   const refs=d.r||d.p.map(p=>({p}));
-  const chs=d.ch.map(n=>{const end=n===22?409:CH[n][2];const rs=refs.filter(r=>r.p>=CH[n-1][2]&&r.p<end);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · ${esc(CH[n-1][1])}</button>${rs.map(refHtml).join('')}</div>`}).join('');
+  const chs=d.ch.map(n=>{const end=n===22?409:CH[n][2];const rs=refs.filter(r=>r.p>=CH[n-1][2]&&r.p<end);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · <bdi dir="ltr">${esc(CH[n-1][4])}</bdi></button>${rs.map(refHtml).join('')}</div>`}).join('');
   const ysrc={disc:'לפי רשימת התקליטים',text:'לפי גוף הספר',knowledge:'הספר לא מציין שנה – לפי ידע כללי'}[d.ys]||'';
   $('drawer').innerHTML=`<button class="close" id="dclose">סגירה</button>
    <div class="yr">${esc(yearLabel(d))}</div><h3 dir="auto">${esc(d.t)}</h3><p class="sub" dir="auto">${esc(who(d))}</p>
