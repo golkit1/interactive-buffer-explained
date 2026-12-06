@@ -91,6 +91,7 @@ input[type=range]{width:100%;accent-color:var(--env);height:28px}
 <div class="btns">
 <button class="go" id="eTrig">הפעלת אירוע</button>
 <button id="eSnd" aria-pressed="true">צליל פועל</button>
+<button id="eTheme" aria-pressed="false">מצב כהה</button>
 <a class="doclink" href="https://docs.google.com/document/d/1w50fdFZCsf4lk95vf4GUZnrVLLoOBVNwI4ijsY5VSHI/edit?tab=t.0" target="_blank" rel="noopener">מסמך הפאץ'</a>
 </div>
 </div>
@@ -257,6 +258,10 @@ function openPart(k){const p=PARTS[k];if(!p)return;$('popT').textContent=p.t;con
 function closePop(){$('pop').hidden=true}
 for(const el of document.querySelectorAll('#patchE .lk'))el.addEventListener('click',()=>openPart(el.dataset.part));
 $('popX').onclick=closePop;$('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=$('eTheme');b.setAttribute('aria-pressed',t==='dark');b.textContent=t==='dark'?'מצב בהיר':'מצב כהה';try{localStorage.setItem('theme',t)}catch(e){}}
+{let t='light';try{t=localStorage.getItem('theme')||'light'}catch(e){}applyTheme(t)}
+$('eTheme').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 emode('base');requestAnimationFrame(()=>{fit();tick()});
 }
 </script>
