@@ -177,7 +177,7 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
 
 <main class="wrap">
   <section class="view" id="v-timeline">
-    <div class="vhead"><h2>ציר זמן לפי מדינה</h2><p>כל נקודה היא שנת הוצאה של תקליט מקורי. כשהדיסק מאחד כמה תקליטים, יש נקודה לתקליט הראשון ולאחרון, מחוברות בקו רציף. הקו המקווקו מראה מאיזה עשור המוזיקה עצמה (לפי בעל הסדרה), כשהיא מוקדמת מההוצאה. הצבע מסמן את המדיום העיקרי.</p></div>
+    <div class="vhead"><h2>ציר זמן לפי מדינה</h2><p>כל נקודה היא שנת הוצאה של תקליט מקורי. כשהדיסק מאחד כמה תקליטים, יש נקודה לתקליט הראשון ולאחרון, מחוברות בקו רציף. שנות ההוצאה לקוחות מדיסקוגס. הקו המקווקו מראה שהמוזיקה נוצרה לפני ההוצאה: מתחיל בשנת היצירה כשהיא כתובה בתיאור, ואחרת בעשור שבעל הסדרה ציין. הצבע מסמן את המדיום העיקרי.</p></div>
     <div class="legend" id="legend1"></div>
     <div class="scroll" style="margin-top:8px"><svg id="tl"></svg></div>
   </section>
@@ -307,7 +307,7 @@ function drawTL(L){
   const rows=d3.rollups(L.filter(a=>a.y0),v=>v.length,a=>a.c||'?').sort((a,b)=>a[0]==='?'?1:b[0]==='?'?-1:b[1]-a[1]);
   if(!rows.length){svg.attr('width',300).attr('height',60).append('text').attr('x',150).attr('y',35).attr('text-anchor','middle').text('אין תוצאות');return}
   const W=Math.max(900,document.querySelector('#v-timeline .scroll').clientWidth-2);
-  const eraOf=a=>{const e=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;return e&&e<Math.floor(a.y0/10)*10?Math.max(e,1945):null};
+  const eraOf=a=>{if(a.cy&&a.cy[0]<a.y0)return Math.max(a.cy[0],1945);const e=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;return e&&e<Math.floor(a.y0/10)*10?Math.max(e,1945):null};
   const byLane=d3.group(L.filter(a=>a.y0),a=>a.c||'?');const pack={};
   rows.forEach(([k])=>{const items=(byLane.get(k)||[]).slice().map(a=>({a,s:Math.min(eraOf(a)||a.y0,a.y0),e:Math.min(Math.max(a.y1||a.y0,a.y0),1992)})).sort((p,q)=>p.s-q.s||p.e-q.e);
     const ends=[];items.forEach(it=>{let r=ends.findIndex(e=>e<it.s-0.6);if(r<0){r=ends.length;ends.push(0)}ends[r]=it.e;it.r=r});pack[k]={items,n:Math.max(1,ends.length)}});
@@ -387,7 +387,7 @@ function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>
   const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
   drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
   <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a>${a.yt?'<button type="button" class="favbtn" id="dplay">▶ האזנה כאן</button>':''}<a href="${yt}" target="_blank" rel="noopener">${a.yt?'פתיחה ביוטיוב':'חיפוש בגוגל'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div><div id="dplayer"></div>
-  <dl><dt>שנים</dt><dd><span dir="ltr">${yrs}</span></dd><dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
+  <dl><dt>שנות הוצאה</dt><dd><span dir="ltr">${yrs}</span></dd>${a.cy?`<dt>שנות יצירה</dt><dd><span dir="ltr">${a.cy[0]===a.cy[1]?a.cy[0]:a.cy[0]+'–'+a.cy[1]}</span></dd>`:''}<dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
   ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
   ${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
   ${a.r.length?`<div style="font-size:13px;color:var(--muted)">ויטמן מפנה מכאן אל (עם המשפט שבו ההפניה מופיעה)</div><div class="rellist">${relw(a.r,r=>(a.ctx||{})[r])}</div>`:''}${back.length?`<div style="font-size:13px;color:var(--muted)">אלבומים שמפנים לכאן</div><div class="rellist">${relw(back,r=>(BY[r].ctx||{})[a.n])}</div>`:''}
