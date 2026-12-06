@@ -318,7 +318,7 @@ function frame(now){
   if(withR){st.className='status s-ok';st.textContent='✔ שני המתנדים נשמעים — היציאה היא ממוצע שלהם';}
   else if(mute){
     const a=[0,1].find(i=>vol[i]>=0.03);
-    if(a!==undefined && t-lastG<1.5){st.className='status s-bad';st.textContent='⚡ מתנד '+(a+1)+' מחובר ישר לאדמה — הזרם נשפך לאדמה במקום ליציאה!';}
+    if(a!==undefined && t-lastG<1.5){st.className='status s-bad';st.textContent='⚡ מתנד '+(a+1)+' מחובר ישר לאדמה — קצר! כל הזרם בורח לאדמה ולא מגיע ליציאה';}
     else{st.className='status s-mute';st.textContent='🔇 עוצמה באפס מחברת את נקודת הערבוב לאדמה — היציאה שותקת';}
   }
   else if(t-lastBad<1.5){st.className='status s-bad';st.textContent='⚡ קצר! אחד בפלוס, השני באדמה — הם נאבקים';}
