@@ -118,6 +118,7 @@ details.sec.empty{opacity:.55}
 .dec{font-family:var(--f-d);font-weight:800;font-size:34px;margin:34px 0 0;color:var(--muted);border-bottom:2px solid var(--line)}
 .csort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--muted)}
 .cgrp{margin:0}
+.cgrp.yr>.cgroup{margin:10px 0 6px;font-size:17px;padding:2px 0}
 .cgroup{font-family:var(--f-d);font-size:20px;font-weight:700;margin:22px 0 8px;cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .cgroup::-webkit-details-marker{display:none}
 .cgroup::before{content:'▾';font-size:14px;color:var(--muted);transition:transform .15s}
@@ -256,7 +257,7 @@ function renderComposers(L){
   const first=ws=>Math.min(...ws.map(d=>d.y||9999));
   let A=[...M];
   const card=([c,ws])=>{const chs=[...new Set(ws.flatMap(d=>d.ch))].sort((a,b)=>a-b);const k=ws[0].k;const fy=first(ws);return `<details class="sec" style="--pc:${chs.length?pc(chs[0]):'var(--pn)'}"><summary><span class="tt"><bdi>${esc(c)}</bdi><small>${k?esc(k)+' · ':''}${chs.length?'פרקים '+chs.join(', '):'דיסקוגרפיה בלבד'}${fy<9999?' · מ־'+fy:''}</small></span><span class="k">${ws.length}</span></summary><div class="rows">${ws.sort(byYear).map(d=>row(d)).join('')}</div></details>`};
-  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ מוצא'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}${csort==='country'||csort==='az'?'<button class="reset" id="gAll">פתיחת הכול</button><button class="reset" id="gNone">מזעור הכול</button>':''}</div>`;
+  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ מוצא'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}${csort!=='count'?'<button class="reset" id="gAll">פתיחת הכול</button><button class="reset" id="gNone">מזעור הכול</button>':''}</div>`;
   let body='';
   if(!A.length)body='<p class="empty-msg">אין תוצאות.</p>';
   else if(csort==='country'){
@@ -267,7 +268,9 @@ function renderComposers(L){
     if(csort==='az')A.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0])));
     else if(csort==='year')A.sort((a,b)=>first(a[1])-first(b[1])||surname(a[0]).localeCompare(surname(b[0])));
     else A.sort((a,b)=>b[1].length-a[1].length||surname(a[0]).localeCompare(surname(b[0])));
-    if(csort==='az'){const G=new Map();for(const x of A){const l=surname(x[0])[0].toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
+    if(csort==='year'){const G=new Map();for(const x of A){const y=first(x[1]);const l=y<9999?String(y):'ללא שנה';if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
+      body=[...G].map(([l,xs])=>`<details class="cgrp yr" data-g="y${esc(l)}"${closedG.has('y'+l)?'':' open'}><summary class="cgroup"><span>${esc(l)}</span> <small>${xs.length} ${xs.length===1?'יוצר':'יוצרים'}</small></summary><div class="complist">${xs.map(card).join('')}</div></details>`).join('');}
+    else if(csort==='az'){const G=new Map();for(const x of A){const l=surname(x[0])[0].toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
       body=[...G].map(([l,xs])=>`<details class="cgrp" data-g="${esc(l)}"${closedG.has(l)?'':' open'}><summary class="cgroup"><span dir="ltr">${esc(l)}</span> <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.map(card).join('')}</div></details>`).join('');}
     else body=`<div class="complist">${A.map(card).join('')}</div>`;
   }
