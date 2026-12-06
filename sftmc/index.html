@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אטלס ההאזנה של מרכז הסרט המגנטי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: מעבדה שקטה ומדויקת, אח לאטלסי מאנינג וניימן.
+   IDEA: כרטסת של ספרייה – כל יצירה, מופע אור, מחול או סרט כרטיס, לפי פרק בספר או לפי שנה.
+   PICTURE: פס שנים 1955–1970 – עמודת יצירות לכל שנה, צבועה לפי חלק הספר.
+   COLOUR+TYPE: רקע ירקרק־אפור, דיו כהה, קובלט כמבטא; רוביק לכותרות, אסיסטנט לגוף, פלקס מונו למספרים.
+   LAYOUT: כותרת וגרף שנים, פס מסננים דביק, שלוש תצוגות, מגירה לכל יצירה. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0ec,#12161d);--panel:light-dark(#f8f9f6,#1a2029);--ink:light-dark(#1d2430,#e6e9ee);--muted:light-dark(#5d6676,#9aa3b2);
+ --line:light-dark(#cfd4cc,#2d3542);--grid:light-dark(#dde1d9,#232a35);--accent:light-dark(#2350d8,#7c9bff);--accent-ink:light-dark(#fff,#12161d);
+ --c1:light-dark(#8b7355,#c4a882);--c2:light-dark(#2f8a57,#5fc488);--c3:light-dark(#2350d8,#7c9bff);--c4:light-dark(#d4561c,#ff8a52);--c5:light-dark(#7a5fb0,#b9a2ea);--c6:light-dark(#b0336b,#f07aae);--c7:light-dark(#0f8b8d,#4fd1d3);--p0:light-dark(#8b7355,#c4a882);--p1:light-dark(#2350d8,#7c9bff);--p2:light-dark(#7a5fb0,#b9a2ea);--p3:light-dark(#d4561c,#ff8a52);--p4:light-dark(#2f8a57,#5fc488);--p5:light-dark(#6b7585,#9aa3b2);--p8:light-dark(#b0336b,#f07aae);--pn:light-dark(#b9beb6,#3a4250);
+ --f-d:"Rubik","Assistant",system-ui,sans-serif;--f-b:"Assistant","Rubik",system-ui,sans-serif;--f-m:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-b);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{padding-block:calc(26px + env(safe-area-inset-top,0px)) 8px}
+h1{font-family:var(--f-d);font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.lede{max-width:68ch;color:var(--muted);margin:10px 0 0;font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-size:14px;color:var(--muted)}
+.stats b{font-family:var(--f-m);color:var(--ink);font-weight:500;font-size:16px;margin-inline-end:4px}
+.hist{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px 4px}
+.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg{direction:ltr}.fig text{fill:var(--muted);font-family:var(--f-m);font-size:11px}
+.fig .bar{cursor:pointer}.fig .bar:hover{opacity:.75}
+.fig .gl{stroke:var(--grid)}
+.fig .sel{fill:var(--ink);opacity:.08}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);padding:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+</style>
+<header class="top wrap">
+  <h1>אטלס ההאזנה של מרכז הסרט המגנטי</h1>
+  <p class="bookline"><b>The San Francisco Tape Music Center: 1960s Counterculture and the Avant-Garde</b> · ed. David W. Bernstein · 2008</p>
+  <p class="booksub">מרכז הסרט המגנטי של סן פרנסיסקו: התרבות־שכנגד של שנות השישים והאוונגרד · בעריכת דייוויד ו׳ ברנשטיין</p>
+  <p class="lede">כל היצירות, מופעי האור, המחולות, הסרטים וההקלטות שמופיעים בספר – לפי הפרק שבו הם נדונים ולפי השנה. לחיצה על יצירה פותחת תקציר של מה שהספר מספר עליה (מסומן בנקודה), ולחיצה על עמודה בגרף מסננת לשנה אחת.</p>
+  <div class="stats" id="stats"></div>
+  <div class="hist"><div class="fig" id="fig"></div><div class="legend" id="legend"></div></div>
+</header>
+
+<style>
+.bar-wrap{position:sticky;top:0;z-index:5;background:var(--panel);border-block:1px solid var(--line);margin-top:16px;padding-top:env(safe-area-inset-top,0px)}
+.bar-in{display:flex;flex-direction:column;gap:8px;padding-block:10px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{font-family:var(--f-d);font-weight:500;text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid transparent;min-height:40px}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs a:hover{border-color:var(--line);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input[type=search],.filters select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px}
+.filters input[type=search]{flex:1 1 220px;max-width:340px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.count{font-family:var(--f-m);font-size:13px;color:var(--muted);margin-inline-start:auto}
+.reset{font:inherit;font-size:14px;background:none;border:none;color:var(--accent);cursor:pointer;padding:6px}
+</style>
+<div class="bar-wrap"><div class="wrap bar-in">
+  <nav class="tabs" aria-label="תצוגות">
+    <a href="#chapters" data-v="chapters">לפי פרקים</a>
+    <a href="#timeline" data-v="timeline">ציר זמן</a>
+    <a href="#composers" data-v="composers">לפי יוצרים</a>
+  </nav>
+  <div class="filters">
+    <input type="search" id="q" placeholder="חיפוש יצירה, יוצר או משתתף" aria-label="חיפוש">
+    <select id="src" aria-label="מקור">
+      <option value="all">כל היצירות</option>
+      <option value="text">נדונות במאמרים ובראיונות</option>
+      <option value="chron">מופיעות בכרונולוגיה</option>
+      <option value="arch">יש הקלטה בארכיון</option>
+      <option value="dvd">בסרט המצורף (2004)</option>
+      <option value="notes">עם תקציר מהספר</option>
+    </select>
+    <select id="ty" aria-label="סוג">
+      <option value="all">כל הסוגים</option>
+      <option value="m">מוזיקה</option>
+      <option value="x">מולטימדיה והפנינג</option>
+      <option value="l">אור וחזות</option>
+      <option value="d">מחול</option>
+      <option value="t">תיאטרון</option>
+      <option value="f">קולנוע</option>
+      <option value="r">רוק</option>
+    </select>
+    <button class="chip" id="favOnly" aria-pressed="false">★ מועדפים</button>
+    <label class="chip bookbtn" id="bookLbl"><input type="file" id="bookFile" accept="application/pdf" hidden><span id="bookTxt">טעינת הספר שלי</span></label>
+    <button class="reset" id="reset">ניקוי</button>
+    <span class="count" id="count"></span>
+  </div>
+</div></div>
+
+<style>
+main{padding-block:18px 70px}
+.en{unicode-bidi:isolate}
+.bookline{margin:10px 0 0;font-family:var(--f-d);font-size:18px;direction:ltr;text-align:right}
+.bookline b{font-weight:700}
+.booksub{margin:2px 0 0;color:var(--muted);font-size:15px}
+.part{margin:26px 0 6px;font-family:var(--f-d);font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.part::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--pc)}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;border-inline-start:4px solid var(--pc,var(--pn))}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:12px 14px;min-height:48px}
+details.sec>summary::-webkit-details-marker{display:none}
+summary .n{font-family:var(--f-m);color:var(--muted);font-size:14px;width:2.2em;flex:none}
+summary .tt{font-family:var(--f-d);font-weight:500;font-size:17px;flex:1}
+summary .tt small{display:block;font-family:var(--f-b);font-weight:400;font-size:13px;color:var(--muted)}
+summary .k{font-family:var(--f-m);font-size:13px;color:var(--muted);white-space:nowrap}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+details.sec.empty{opacity:.55}
+.rows{padding:4px 6px 8px}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:7px 8px;border-radius:6px;cursor:pointer}
+.row:hover{background:var(--bg)}
+.row .y{direction:ltr;unicode-bidi:isolate;text-align:right;font-family:var(--f-m);font-size:13px;color:var(--muted);white-space:nowrap}
+.row .t{font-weight:600;line-height:1.3}
+.row .t span{font-weight:400;color:var(--muted)}
+.row .m{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-family:var(--f-m);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);white-space:nowrap}
+.tag.ch{color:var(--ink);border-color:var(--tc,var(--line))}
+.star{color:#d4a90f}
+.yhead{font-family:var(--f-d);font-weight:700;font-size:22px;margin:22px 0 4px;display:flex;gap:10px;align-items:baseline}
+.yhead small{font-family:var(--f-m);font-weight:400;font-size:13px;color:var(--muted)}
+.dec{font-family:var(--f-d);font-weight:800;font-size:34px;margin:34px 0 0;color:var(--muted);border-bottom:2px solid var(--line)}
+.csort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.cgrp{margin:0}
+.cgrp.yr>.cgroup{margin:10px 0 6px;font-size:17px;padding:2px 0}
+.cgroup{font-family:var(--f-d);font-size:20px;font-weight:700;margin:22px 0 8px;cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cgroup::-webkit-details-marker{display:none}
+.cgroup::before{content:'▾';font-size:14px;color:var(--muted);transition:transform .15s}
+.cgrp:not([open])>.cgroup::before{transform:rotate(90deg)}
+.cgrp:not([open])>.cgroup{margin-bottom:0}
+.cgroup small{font-family:var(--f-m);font-size:13px;color:var(--muted);font-weight:400}
+.complist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start}
+.complist details.sec{margin:0}
+.note{font-size:14px;color:var(--muted);max-width:75ch}
+.empty-msg{color:var(--muted);padding:40px;text-align:center}
+@media(max-width:600px){.row{grid-template-columns:4.2em minmax(0,1fr)}.row .m{grid-column:2;justify-content:flex-start}}
+</style>
+<main class="wrap">
+  <section id="v-chapters" class="view"></section>
+  <section id="v-timeline" class="view" hidden></section>
+  <section id="v-composers" class="view" hidden></section>
+  <p class="note" style="margin-top:40px">מקורות הנתונים: המפתח שבסוף הספר (עמ׳ 313 והלאה), הכרונולוגיה של תומס וולש (עמ׳ 265–282), רשימת הקלטות הארכיון של מכללת מילס (עמ׳ 283–287) ותוכנית הסרט המצורף מפסטיבל „וואו ופלאטר” ב־2004 (עמ׳ 289–301). המקומות בספר אותרו בחיפוש בטקסט הסרוק ונבדקו מול המפתח; כמה פרקים בספר הם מסגרות צדדיות בתוך מאמרים אחרים, והן מופיעות כאן כפרקים נפרדים. השנים לקוחות מהספר עצמו. הכתיב נלקח מסריקה ממוחשבת ותוקן ידנית, ועדיין ייתכנו שגיאות. מספור הפרקים הוא שלנו – בספר עצמו אין מספרים לפרקים.</p>
+</main>
+
+<style>
+aside.drawer{position:fixed;inset-block:0;left:0;width:min(500px,100%);background:var(--panel);border-inline-start:1px solid var(--line);z-index:20;overflow-y:auto;box-shadow:0 0 40px rgba(0,0,0,.25);padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-105%);transition:transform .2s ease}
+aside.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:15}
+.drawer .close{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;float:left;min-height:40px}
+.drawer .yr{direction:ltr;text-align:right;font-family:var(--f-m);color:var(--accent);font-size:15px}
+.drawer h3{text-align:right;clear:both;font-family:var(--f-d);font-size:24px;margin:4px 0 2px;line-height:1.2}
+.drawer .sub{text-align:right;color:var(--muted);margin:0 0 14px;font-size:17px}
+.drawer h4{font-family:var(--f-d);font-size:14px;color:var(--muted);font-weight:500;margin:16px 0 6px}
+.drawer ul{margin:0;padding:0;list-style:none}
+.drawer li{margin-bottom:4px}
+.drawer .lt{font-family:var(--f-m);font-size:13px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.links a,.favbtn{font-family:var(--f-d);font-weight:500;text-decoration:none;font-size:14px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:none;cursor:pointer;min-height:40px}
+.links a.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.favbtn[aria-pressed=true]{background:#f5c518;border-color:#d4a90f;color:#000}
+.chrow{display:flex;flex-direction:column;gap:4px}
+.chrow button[data-goch]{all:unset;cursor:pointer;font-size:15px}
+.chrow button[data-goch]:hover{color:var(--accent)}
+.chrow b{font-family:var(--f-m);font-weight:500;color:var(--muted)}
+.chblock{padding:6px 0;border-bottom:1px solid var(--line)}
+.ref{font-size:14px;color:var(--muted);padding:4px 0 0 0;padding-inline-start:14px}
+.ref b{font-family:var(--f-m);font-weight:500;color:var(--ink)}
+.ow{display:block;font-family:var(--f-m);font-size:12px;color:var(--muted);text-align:right;margin-top:1px}
+.about{font-size:17px;line-height:1.65;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:6px;padding:12px 14px;margin:4px 0 6px}
+.about small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:6px;vertical-align:2px}
+</style>
+<style>
+.bookbtn{cursor:pointer;display:inline-flex;align-items:center}
+.bookbtn.ok{border-color:var(--accent);color:var(--accent)}
+.viewp{font:inherit;font-family:var(--f-d);font-weight:500;font-size:14px;background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px;white-space:nowrap;flex:none}
+.viewp:hover{filter:brightness(1.1)}
+.ref{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;padding-inline-start:14px;border-top:1px dashed var(--line)}
+.ref .rt{display:flex;flex-direction:column}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(10,12,16,.85);display:flex;flex-direction:column}
+.vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vbar button{font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.vbar .vt{font-family:var(--f-m);font-size:14px;color:var(--muted);margin-inline-start:auto}
+.vscroll{flex:1;overflow:auto;display:flex;justify-content:center;padding:16px}
+.vpage{position:relative;align-self:flex-start;box-shadow:0 4px 30px rgba(0,0,0,.4);background:#fff}
+.vpage canvas{display:block}
+.hl{position:absolute;background:rgba(255,213,0,.38);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
+.pm{position:absolute;width:6px;background:var(--accent);border-radius:3px;pointer-events:none}
+.vmsg{color:#fff;padding:40px;text-align:center}
+</style>
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="עמוד מהספר">
+  <div class="vbar"><button id="vclose">סגירה</button><button id="vprev">העמוד הקודם</button><button id="vnext">העמוד הבא</button><button id="vzoom">הגדלה</button><span class="vt" id="vtitle"></span></div>
+  <div class="vscroll" id="vscroll"></div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="פרטי יצירה"></aside>
+
+<script>
+{
+// [n, hebrew, start page label, part, english, author, first pdf page]
+const CH=[
+ [1,"פתח דבר","vii",0,"Foreword","John Rockwell",11],
+ [2,"אז, עכשיו ושוב אז (הקדמה)","xi",0,"Then, Now, and Then Again (A Preface)","Johannes Goebel",15],
+ [3,"מבוא","1",0,"Introduction","David W. Bernstein",19],
+ [4,"צורות אמנות מתהוות והתרבות־שכנגד האמריקאית, 1961–1966","5",1,"The San Francisco Tape Music Center: Emerging Art Forms and the American Counterculture, 1961–1966","David W. Bernstein",23],
+ [5,"כשאמנות מיצג הייתה שירת מיצג","15",1,"When Performance Art Was Performance Poetry","Lee Breuer",33],
+ [6,"מנוזל לאור: התפתחות מופע האור המוקרן בסן פרנסיסקו","21",1,"Liquid to Light: The Evolution of the Projected Image Light Show in San Francisco","Robert R. Riley",41],
+ [7,"קניון סינמה","35",1,"Canyon Cinema","Scott MacDonald",55],
+ [8,"מרכז הסרט המגנטי – דוח, 1964","42",1,"The San Francisco Tape Music Center—A Report, 1964","Ramon Sender",62],
+ [9,"סקירת מטרות המרכז, סתיו 1964","47",1,"An Overview of the Tape Music Center's Goals, Autumn 1964","Ramon Sender",67],
+ [10,"רמון סנדר וויליאם מגיניס – ראיון","50",2,"Ramon Sender and William Maginnis","interviewed by Bernstein & Payne",70],
+ [11,"זיכרונות ממפעל קהילתי","80",2,"Memoir of a Community Enterprise","Pauline Oliveros",100],
+ [12,"פולין אוליברוס – ראיון","95",2,"Pauline Oliveros","interviewed by Bernstein & Payne",115],
+ [13,"מוזיקה כאמנות סטודיו","112",2,"Music as Studio Art","Morton Subotnick",132],
+ [14,"מורטון סובוטניק – ראיון","117",2,"Morton Subotnick","interviewed by Bernstein & Payne",137],
+ [15,"להלחין באור","136",3,"Composing with Light","Tony Martin",156],
+ [16,"טוני מרטין – ראיון","146",3,"Tony Martin","interviewed by Bernstein & Payne",174],
+ [17,"דון בוכלה – ראיון","163",3,"Don Buchla","interviewed by Bernstein & Payne",191],
+ [18,"ראשיתה של סדרת בוכלה 100","166",3,"The Genesis of the Buchla 100 Series Modular Electronic Music System","Subotnick, Sender & Payne",194],
+ [19,"מייקל קלהאן – ראיון","178",3,"Michael Callahan","interviewed by Thomas M. Welsh",206],
+ [20,"הקלודג׳ הגדול!","198",3,"The Great Grand Kludge!","William Maginnis",226],
+ [21,"טרי ריילי – ראיון","205",4,"Terry Riley","interviewed by Bernstein & Payne",233],
+ [22,"הקלטות הרדיו של 1958","208",4,"The 1958 KPFA Tapes","Fred Frith",236],
+ [23,"אנה הלפרין – ראיון","222",4,"Anna Halprin","interviewed by David W. Bernstein",250],
+ [24,"דיוויסדרו 321: מדרגות לניסויי המחול של שנות השישים","225",4,"321 Divisadero: A Staircase to 1960s Dance Experimentation","Janice Ross",253],
+ [25,"סטיוארט ברנד – ראיון","239",4,"Stewart Brand","interviewed by David W. Bernstein",267],
+ [26,"רוק המחתרת של סן פרנסיסקו","245",4,"San Francisco Underground Rock","David W. Bernstein",273],
+ [27,"סטיוארט דמפסטר – ראיון","252",4,"Stuart Dempster","interviewed by Thomas M. Welsh",280],
+ [28,"כרונולוגיה","265",5,"Chronology","Thomas M. Welsh",293],
+ [29,"הערות לתוכנית הסרט המצורף","289",5,"DVD Program Notes","“Wow & Flutter,” EMPAC 2004",317]];
+const SIDE=new Set([5,6,7,18,22,24,26]);
+const PARTS=['פתיחה','המרכז והקשריו','המייסדים: סנדר, מגיניס, אוליברוס, סובוטניק','אור ומכונות: מרטין, בוכלה, קלהאן, מגיניס','הקהילה הרחבה: ריילי, הלפרין, ברנד, דמפסטר','נספחים'];
+const PCOL=['--c1','--c2','--c3','--c5','--c4','--c7'];
+const TY={m:'מוזיקה',x:'מולטימדיה והפנינג',l:'אור וחזות',d:'מחול',t:'תיאטרון',f:'קולנוע',r:'רוק'};
+const chOf=n=>CH[n-1];
+const partOf=n=>chOf(n)[3];
+const pc=n=>`var(${PCOL[partOf(n)]})`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const Y0=1955,Y1=1970;
+let D=[],favs=new Set(),yearSel=null;
+try{favs=new Set(JSON.parse(localStorage.getItem('sftmc-favs')||'[]'))}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem('sftmc-favs',JSON.stringify([...favs]))}catch(e){}};
+const key=d=>d.c+'|'+d.t;
+const yearLabel=d=>d.yr||'—';
+const who=d=>d.w?`${d.c} · עם ${d.w}`:d.c;
+const inYear=d=>yearSel==null||(yearSel==='pre'?(d.y&&d.y<Y0):yearSel==='post'?(d.y&&d.y>Y1):d.y===yearSel);
+const yearName=()=>yearSel==='pre'?'לפני '+Y0:yearSel==='post'?'אחרי '+Y1:'שנת '+yearSel;
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),src=$('src').value,ty=$('ty').value,fo=$('favOnly').getAttribute('aria-pressed')==='true';
+  return D.filter(d=>{
+    if(src==='text'&&!d.i)return false; if(src==='chron'&&!d.cr)return false; if(src==='arch'&&!d.ar)return false;
+    if(src==='dvd'&&!d.dv)return false; if(src==='notes'&&!d.n)return false;
+    if(ty!=='all'&&d.ty!==ty)return false;
+    if(fo&&!favs.has(key(d)))return false;
+    if(!inYear(d))return false;
+    if(q&&!d._s.includes(q))return false;
+    return true});
+}
+function row(d,showCh=true){
+  const tags=(showCh?d.ch.map(n=>`<span class="tag ch" style="--tc:${pc(n)}">פרק ${n}</span>`).join(''):'')+`<span class="tag">${TY[d.ty]}</span>`+(d.ar?'<span class="tag">ארכיון</span>':'')+(d.dv?'<span class="tag">2004</span>':'');
+  return `<div class="row" role="button" tabindex="0" data-k="${esc(key(d))}"><span class="y">${esc(yearLabel(d))}</span><span class="t">${favs.has(key(d))?'<span class="star">★</span> ':''}<bdi>${esc(d.t)}</bdi>${d.n?'<i class="dot" title="יש תקציר מהספר"></i>':''} <span>· <bdi>${esc(who(d))}</bdi></span></span><span class="m">${tags}</span></div>`;
+}
+const byYear=(a,b)=>(a.y||9999)-(b.y||9999)||a.c.localeCompare(b.c)||a.t.localeCompare(b.t);
+
+function renderChapters(L){
+  let h='',lastPart=-1;
+  for(const [n,name,start,part,en,au] of CH){
+    if(part!==lastPart){lastPart=part;h+=`<div class="part" style="--pc:var(${PCOL[part]})">${esc(PARTS[part])}</div>`}
+    const items=L.filter(d=>d.ch.includes(n)).sort(byYear);
+    h+=`<details class="sec${items.length?'':' empty'}" style="--pc:${pc(n)}" data-ch="${n}"><summary><span class="n">${n}</span><span class="tt"><span dir="ltr" class="en">${esc(en)}</span><small>${esc(name)} · <bdi dir="ltr">${esc(au)}</bdi> · מעמוד ${start}${SIDE.has(n)?' · מסגרת צדדית':''}</small></span><span class="k">${items.length} יצירות</span></summary><div class="rows">${items.length?items.map(d=>row(d,false)).join(''):'<p class="note" style="padding:8px">אין בפרק הזה יצירות מוזכרות.</p>'}</div></details>`;
+  }
+  const rest=L.filter(d=>!d.ch.length).sort((a,b)=>a.c.localeCompare(b.c)||byYear(a,b));
+  h+=`<div class="part" style="--pc:var(--pn)">ארכיון בלבד</div><details class="sec" style="--pc:var(--pn)"><summary><span class="n">—</span><span class="tt">יצירות שמופיעות רק ברשימת הקלטות הארכיון<small>ארכיון המרכז למוזיקה עכשווית במכללת מילס, עמ׳ 283–287</small></span><span class="k">${rest.length} יצירות</span></summary><div class="rows">${rest.map(d=>row(d,false)).join('')}</div></details>`;
+  $('v-chapters').innerHTML=h;
+}
+function renderTimeline(L){
+  const S=[...L].sort(byYear);let h='',dec=null,yr=null;
+  for(const d of S){
+    if(!d.y){if(yr!=='u'){yr='u';h+=`<div class="dec">ללא שנה</div><p class="note">יצירות שהספר לא מציין להן שנה.</p>`}h+=row(d);continue}
+    const dc=Math.floor(d.y/10)*10;
+    if(dc!==dec){dec=dc;h+=`<div class="dec">${dc<1950?'לפני 1950':'שנות ה־'+dc}</div>`}
+    if(d.y!==yr){yr=d.y;const c=S.filter(x=>x.y===yr).length;h+=`<div class="yhead">${yr} <small>${c} ${c===1?'יצירה':'יצירות'}</small></div>`}
+    h+=row(d);
+  }
+  $('v-timeline').innerHTML=h||'<p class="empty-msg">אין תוצאות.</p>';
+}
+let csort='count';
+let closedG=new Set();try{closedG=new Set(JSON.parse(localStorage.getItem('sftmc-closedg')||'[]'))}catch(e){}
+let openC=new Set();try{openC=new Set(JSON.parse(localStorage.getItem('sftmc-openc')||'[]'))}catch(e){}
+const saveG=()=>{try{localStorage.setItem('sftmc-closedg',JSON.stringify([...closedG]));localStorage.setItem('sftmc-openc',JSON.stringify([...openC]))}catch(e){}};
+const GROUPS=new Set(['Grateful Dead','Jefferson Airplane','The Great Society','The Beatles','Frank Zappa and the Mothers of Invention','Spontaneous Music Ensemble','SFTMC (group)','R. G. Davis Mime Troupe','Stephen Foster and Friends']);
+const surname=c=>{if(GROUPS.has(c)||c.includes('&')||c.includes(','))return c.replace(/^The /,'');const w=c.replace(/\s*\(.*\)/,'').split(' ');const i=w.findIndex((x,k)=>k>0&&/^(de|De|La|Le|von|van)$/.test(x));return (i>0?w.slice(i):w.slice(-1)).join(' ')};
+function renderComposers(L){
+  const M=new Map();for(const d of L){if(!M.has(d.c))M.set(d.c,[]);M.get(d.c).push(d)}
+  const first=ws=>Math.min(...ws.map(d=>d.y||9999));
+  let A=[...M];
+  const card=([c,ws])=>{const chs=[...new Set(ws.flatMap(d=>d.ch))].sort((a,b)=>a-b);const k=ws[0].k;const fy=first(ws);return `<details class="sec" style="--pc:${chs.length?pc(chs[0]):'var(--pn)'}"><summary><span class="tt"><bdi>${esc(c)}</bdi><small>${k?esc(k)+' · ':''}${chs.length?(chs.length===1?'פרק ':'פרקים ')+chs.join(', '):'ארכיון בלבד'}${fy<9999?' · מ־'+fy:''}</small></span><span class="k">${ws.length}</span></summary><div class="rows">${ws.sort(byYear).map(d=>row(d)).join('')}</div></details>`};
+  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['field','לפי תחום'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}${csort!=='count'?'<button class="reset" id="gAll">פתיחת הכול</button><button class="reset" id="gNone">מזעור הכול</button>':''}</div>`;
+  let body='';
+  if(!A.length)body='<p class="empty-msg">אין תוצאות.</p>';
+  else if(csort==='field'){
+    const G=new Map();for(const x of A){const k=x[1][0].k||'אחר';if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
+    const GS=[...G].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'he'));
+    body=GS.map(([k,xs])=>`<details class="cgrp" data-g="${esc(k)}" data-m="c"${openC.has(k)?' open':''}><summary class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div></details>`).join('');
+  }else{
+    if(csort==='az')A.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0])));
+    else if(csort==='year')A.sort((a,b)=>first(a[1])-first(b[1])||surname(a[0]).localeCompare(surname(b[0])));
+    else A.sort((a,b)=>b[1].length-a[1].length||surname(a[0]).localeCompare(surname(b[0])));
+    if(csort==='year'){const G=new Map();for(const x of A){const y=first(x[1]);const l=y<9999?String(y):'ללא שנה';if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
+      body=[...G].map(([l,xs])=>`<details class="cgrp yr" data-g="y${esc(l)}"${closedG.has('y'+l)?'':' open'}><summary class="cgroup"><span>${esc(l)}</span> <small>${xs.length} ${xs.length===1?'יוצר':'יוצרים'}</small></summary><div class="complist">${xs.map(card).join('')}</div></details>`).join('');}
+    else if(csort==='az'){const G=new Map();for(const x of A){const l=surname(x[0])[0].toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
+      body=[...G].map(([l,xs])=>`<details class="cgrp" data-g="${esc(l)}"${closedG.has(l)?'':' open'}><summary class="cgroup"><span dir="ltr">${esc(l)}</span> <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.map(card).join('')}</div></details>`).join('');}
+    else body=`<div class="complist">${A.map(card).join('')}</div>`;
+  }
+  $('v-composers').innerHTML=ctl+body;
+  $('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.addEventListener('toggle',()=>{if(e.dataset.m==='c'){e.open?openC.add(e.dataset.g):openC.delete(e.dataset.g)}else{e.open?closedG.delete(e.dataset.g):closedG.add(e.dataset.g)}saveG()}));
+  const ga=$('gAll'),gn=$('gNone');
+  if(ga)ga.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=true)};
+  if(gn)gn.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=false)};
+  $('v-composers').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{csort=b.dataset.cs;try{localStorage.setItem('sftmc-csort',csort)}catch(e){}renderComposers(filtered())});
+}
+try{csort=localStorage.getItem('sftmc-csort')||'count';if(csort==='country')csort='field'}catch(e){}
+function drawHist(){
+  const s=$('fig');const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const saved=yearSel;yearSel=null;const L=filtered().filter(d=>d.y);yearSel=saved;
+  const bins=['pre'];for(let y=Y0;y<=Y1;y++)bins.push(y);bins.push('post');
+  const binOf=y=>y<Y0?'pre':y>Y1?'post':y;
+  const pad=26,n=bins.length,bw=(W-16)/n;
+  const cnt={};for(const d of L){const p=d.ch.length?partOf(Math.min(...d.ch)):-1;const b=binOf(d.y);(cnt[b]??={});cnt[b][p]=(cnt[b][p]||0)+1}
+  const max=Math.max(1,...Object.values(cnt).map(o=>Object.values(o).reduce((a,b)=>a+b,0)));
+  const x=i=>W-8-(i+1)*bw; // RTL: earliest on the right
+  let g='';
+  bins.forEach((b,i)=>{const X=x(i)+bw/2;const lab=b==='pre'?'לפני':b==='post'?'אחרי':(b%5===0||W>700?String(b).slice(W>700?2:0):'');if(lab)g+=`<text x="${X}" y="${H-8}" text-anchor="middle">${W>700&&typeof b==='number'?"'"+lab:lab}</text>`;if(typeof b==='number'&&b%5===0)g+=`<line class="gl" x1="${x(i)+bw}" x2="${x(i)+bw}" y1="4" y2="${H-pad}"/>`});
+  if(yearSel!=null){const i=bins.indexOf(yearSel);if(i>=0)g+=`<rect class="sel" x="${x(i)-1}" y="0" width="${bw+2}" height="${H-pad}"/>`}
+  bins.forEach((b,i)=>{const o=cnt[b];if(!o)return;let acc=0;const tot=Object.values(o).reduce((a,c)=>a+c,0);
+    for(const p of [-1,5,4,3,2,1,0]){const v=o[p]||0;if(!v)continue;const h=(H-pad-8)*v/max;const col=p<0?'var(--pn)':`var(${PCOL[p]})`;
+      g+=`<rect class="bar" data-y="${b}" x="${x(i)+1}" y="${H-pad-acc-h}" width="${Math.max(1,bw-2)}" height="${h}" fill="${col}"><title>${b==='pre'?'לפני '+Y0:b==='post'?'אחרי '+Y1:b}: ${tot}</title></rect>`;acc+=h}});
+  g+=`<text x="${W-8}" y="12" text-anchor="end">${max}</text>`;
+  s.innerHTML=`<svg role="img" aria-label="מספר היצירות לפי שנה">${g}</svg>`;
+}
+const ro=new ResizeObserver(drawHist);ro.observe($('fig'));
+function view(){const v=(location.hash||'#chapters').slice(1);return ['chapters','timeline','composers'].includes(v)?v:'chapters'}
+function render(){
+  const L=filtered(),v=view();
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  const openCh=new Set([...document.querySelectorAll('#v-chapters details[open]')].map(e=>e.dataset.ch));
+  if(v==='chapters'){renderChapters(L);const auto=$('q').value||yearSel!=null||$('favOnly').getAttribute('aria-pressed')==='true';document.querySelectorAll('#v-chapters details').forEach(e=>{if(openCh.has(e.dataset.ch)||(auto&&e.querySelector('.row')))e.open=true})}
+  if(v==='timeline')renderTimeline(L);
+  if(v==='composers')renderComposers(L);
+  $('count').textContent=`${L.length} מתוך ${D.length}${yearSel!=null?' · '+yearName():''}`;
+  drawHist();
+}
+function openDrawer(d){
+  const q=encodeURIComponent(`${d.c.replace(/\(.*?\)/,'')} ${d.t.replace(/\(.*?\)/,'')}`),k=key(d),f=favs.has(k);
+  const vb=r=>`<button class="viewp" data-q="${r.q}" data-b='${esc(JSON.stringify(r.b||[]))}' aria-label="פתיחת עמוד ${esc(r.p)} מהספר">פתיחת העמוד ←</button>`;
+  const refHtml=r=>r.w===undefined?`<div class="ref"><span class="rt"><span><b>עמ׳ ${esc(r.p)}</b></span></span>${vb(r)}</div>`:`<div class="ref"><span class="rt"><span><b>עמ׳ ${esc(r.p)}</b> · ${r.pos}</span><span class="ow" dir="ltr">${esc(r.w)}…</span></span>${vb(r)}</div>`;
+  const chs=d.ch.map(n=>{const rs=d.r.filter(r=>r.ch===n);return `<div class="chblock"><button data-goch="${n}"><b>פרק ${n}</b> · <bdi dir="ltr">${esc(chOf(n)[4])}</bdi></button>${rs.map(refHtml).join('')}</div>`}).join('');
+  $('drawer').innerHTML=`<button class="close" id="dclose">סגירה</button>
+   <div class="yr">${esc(yearLabel(d))}</div><h3 dir="auto">${esc(d.t)}</h3><p class="sub" dir="auto">${esc(d.c)}</p>
+   ${d.w?`<p class="note" style="margin:-8px 0 8px">בשיתוף: <bdi dir="ltr">${esc(d.w)}</bdi></p>`:''}
+   <p class="note" style="margin:0 0 6px">${esc(TY[d.ty])}${d.k?' · '+esc(d.k):''}</p>
+   <div class="links"><a class="pri" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">האזנה ביוטיוב</a><a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">ספוטיפיי</a><a href="https://www.discogs.com/search/?q=${q}&type=all" target="_blank" rel="noopener">דיסקוגס</a><button class="favbtn" id="dfav" aria-pressed="${f}">${f?'★ במועדפים':'☆ הוספה למועדפים'}</button></div>
+   ${d.n?`<h4>מה הספר מספר</h4><div class="about">${esc(d.n)}<small>תקציר במילים שלנו של הדיון בספר, לא ציטוט.</small></div>`:''}
+   <h4>איפה בספר</h4>${d.ch.length?'<p class="note" style="margin:0 0 4px">מתחת לכל עמוד מופיעות מילות הפתיחה של המשפט שבו היצירה מוזכרת.</p>':''}${d.ch.length?`<div class="chrow">${chs}</div>`:'<p class="note">מופיעה רק ברשימת הקלטות הארכיון שבסוף הספר.</p>'}
+   ${d.rec.length?`<h4>הקלטות (ארכיון מילס והסרט המצורף)</h4><ul>${d.rec.map(r=>`<li class="lt" dir="ltr" style="text-align:right">${esc(r)}</li>`).join('')}</ul>`:''}`;
+  $('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('dclose').focus();
+  $('dclose').onclick=closeDrawer;
+  $('dfav').onclick=()=>{favs.has(k)?favs.delete(k):favs.add(k);saveFavs();openDrawer(d);render()};
+  $('drawer').querySelectorAll('.viewp').forEach(b=>b.onclick=()=>openPage(+b.dataset.q,JSON.parse(b.dataset.b||'[]'),d.t));
+  $('drawer').querySelectorAll('[data-goch]').forEach(b=>b.onclick=()=>{closeDrawer();location.hash='#chapters';setTimeout(()=>{const e=document.querySelector(`details[data-ch="${b.dataset.goch}"]`);if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}},50)});
+}
+function closeDrawer(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true}
+$('scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+const M=new Map();
+document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)openDrawer(M.get(r.dataset.k))});
+document.querySelector('main').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDrawer(M.get(r.dataset.k))}});
+$('fig').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;const v=b.dataset.y;const y=isNaN(+v)?v:+v;yearSel=yearSel===y?null:y;if(yearSel!=null&&view()==='chapters')location.hash='#timeline';render()});
+let t;$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,150)});
+['src','ty'].forEach(id=>$(id).addEventListener('change',render));
+$('favOnly').onclick=()=>{const b=$('favOnly');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');render()};
+$('reset').onclick=()=>{$('q').value='';$('src').value='all';$('ty').value='all';$('favOnly').setAttribute('aria-pressed','false');yearSel=null;render()};
+addEventListener('hashchange',render);
+$('legend').innerHTML=PARTS.map((p,i)=>`<span><i style="background:var(${PCOL[i]})"></i>${esc(p.split(':')[0])}</span>`).join('')+'<span><i style="background:var(--pn)"></i>ארכיון בלבד</span>';
+$('v-chapters').innerHTML='<p class="empty-msg">טוען את הנתונים…</p>';
+fetch('data.json').then(r=>r.json()).then(j=>{
+  D=j;for(const d of D){d._s=[d.t,d.c,d.w||'',d.n||'',TY[d.ty],...d.rec].join(' ').toLowerCase();M.set(key(d),d)}
+  const inT=D.filter(d=>d.i).length,comps=new Set(D.map(d=>d.c)).size;
+  $('stats').innerHTML=`<span><b>${D.length}</b>יצירות, מופעים והקלטות</span><span><b>${inT}</b>נדונים במאמרים ובראיונות</span><span><b>${D.filter(d=>d.cr).length}</b>בכרונולוגיה</span><span><b>${D.filter(d=>d.n).length}</b>עם תקציר מהספר</span><span><b>${comps}</b>יוצרים</span>`;
+  render();
+}).catch(()=>{$('v-chapters').innerHTML='<p class="empty-msg">טעינת הנתונים נכשלה.</p>'});
+
+/* ---- book viewer: reads the user's own PDF copy locally ---- */
+let PDF=null,cur={q:0,w:[],t:''},zoom=1;
+const ROM=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv'];
+const plabel=q=>q>=11&&q<=17?ROM[q-5]:q>=19&&q<=34?String(q-18):q>=37&&q<=164?String(q-20):q>=173?String(q-28):null;
+const DBN='sftmc-book';
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function saveBook(buf){try{const db=await idb();db.transaction('f','readwrite').objectStore('f').put(buf,'book')}catch(e){}}
+async function loadSaved(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('book');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+function libReady(){return window.pdfjsLib?Promise.resolve():new Promise((res,rej)=>{let n=0;const t=setInterval(()=>{if(window.pdfjsLib){clearInterval(t);res()}else if(++n>100){clearInterval(t);rej()}},100)})}
+async function useBook(buf,save){
+  $('bookTxt').textContent='טוען את הספר…';
+  try{await libReady();
+    PDF=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+    $('bookLbl').classList.add('ok');
+    $('bookTxt').textContent=PDF.numPages===358?'הספר טעון':'הספר טעון (מהדורה אחרת? ייתכן שהעמודים לא יתאימו)';
+    if(save)saveBook(buf);
+  }catch(e){PDF=null;$('bookTxt').textContent='טעינת הספר נכשלה – נסה שוב'}
+}
+$('bookFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;useBook(await f.arrayBuffer(),true)});
+loadSaved().then(b=>{if(b)useBook(b,false)});
+async function renderPage(){
+  const box=$('vscroll');box.innerHTML='<p class="vmsg">טוען את העמוד…</p>';
+  const lab=plabel(cur.q);$('vtitle').textContent=lab?`עמ׳ ${lab} בספר`:'עמוד תמונות';
+  try{
+    const page=await PDF.getPage(cur.q);
+    const base=page.getViewport({scale:1});
+    const fit=Math.min((box.clientWidth-32)/base.width,2.2);
+    const vp=page.getViewport({scale:fit*zoom*(window.devicePixelRatio||1)});
+    const css=1/(window.devicePixelRatio||1);
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=vp.width*css+'px';c.style.height=vp.height*css+'px';
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const wrap=document.createElement('div');wrap.className='vpage';wrap.appendChild(c);
+    let first=null;const W=c.width*css,H=c.height*css;
+    for(const b of (cur.w||[])){const d=document.createElement('div');d.className='hl';Object.assign(d.style,{left:(b[0]*W-2)+'px',top:(b[1]*H-2)+'px',width:(b[2]*W+4)+'px',height:(b[3]*H+4)+'px'});wrap.appendChild(d);if(!first)first={y:b[1]*H}}
+    if(first){const m=document.createElement('div');m.className='pm';Object.assign(m.style,{left:(W+6)+'px',top:(first.y-4)+'px',height:'28px'});wrap.appendChild(m)}
+    box.innerHTML='';box.appendChild(wrap);
+    if(first)box.scrollTop=Math.max(0,first.y-80);
+  }catch(e){box.innerHTML='<p class="vmsg">לא הצלחתי להציג את העמוד.</p>'}
+}
+function openPage(q,w,t){
+  if(!PDF){$('bookFile').click();return}
+  cur={q,w,t};zoom=1;$('viewer').hidden=false;renderPage();$('vclose').focus();
+}
+$('vclose').onclick=()=>{$('viewer').hidden=true};
+$('vprev').onclick=()=>{if(cur.q>1){cur.q--;cur.w=[];renderPage()}};
+$('vnext').onclick=()=>{if(cur.q<(PDF?PDF.numPages:358)){cur.q++;cur.w=[];renderPage()}};
+$('vzoom').onclick=()=>{zoom=zoom===1?1.6:1;$('vzoom').textContent=zoom===1?'הגדלה':'הקטנה';renderPage()};
+document.addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='Escape'){$('viewer').hidden=true;e.stopPropagation()}if(e.key==='ArrowLeft')$('vnext').click();if(e.key==='ArrowRight')$('vprev').click()},true);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</body>
+</html>
