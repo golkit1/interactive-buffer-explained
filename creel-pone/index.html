@@ -60,6 +60,13 @@ svg .dot{cursor:pointer;stroke:var(--panel);stroke-width:1}
 svg .dot:hover,svg .dot.sel{stroke:var(--ink);stroke-width:2}
 svg .span{stroke-width:2;opacity:.45}
 .era{stroke-width:1.4;stroke-dasharray:3 3;opacity:.55}
+svg .sea{fill:var(--panel)}
+svg .land{fill:var(--grid);stroke:var(--line);stroke-width:1}
+svg .grat{fill:none;stroke:var(--grid);stroke-width:.6;opacity:.7}
+.mapzoom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.mapzoom .mzh{font-size:13px;color:var(--muted);margin-inline-start:6px}
+.mapbox{overflow:hidden;cursor:grab}
+svg .blabel{paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 svg .bubble{cursor:pointer;fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:1.5}
 svg .bubble.on{fill-opacity:.7}
 svg .blabel{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
@@ -175,7 +182,8 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
   </section>
   <section class="view" id="v-map" hidden>
     <div class="vhead"><h2>מפת מדינות היצירה</h2><p>המדינה היא המקום שבו המוזיקה נוצרה: איפה המלחין פעל והקליט. גודל העיגול לפי מספר האלבומים. לחיצה על מדינה מציגה את האלבומים שלה. אצל כ־9% מהאלבומים המדינה עדיין לא ידועה.</p></div>
-    <div class="scroll"><svg id="map"></svg></div>
+    <div class="mapzoom" id="mapzoom"></div>
+    <div class="scroll mapbox"><svg id="map"></svg></div>
     <div class="maplist" id="maplist"></div>
   </section>
   <section class="view" id="v-links" hidden>
@@ -316,18 +324,29 @@ function drawTL(L){
       svg.append('circle').attr('class',FAV.has(a.n)?'dot fav':'dot').attr('cx',cx).attr('cy',cy).attr('r',3.6).attr('fill',mcol(a.m)).on('click',()=>openD(a.n)).append('title').text(`CP ${a.n} · ${a.a} (${a.y0})${a.dec&&a.dec.length?' · מוזיקה משנות '+a.dec.map(d=>d.slice(2)).join(', '):''}`)})});
 }
 
+let LAND=null,LANDP=null,MAPT=null;
 function drawMap(L){
-  const svg=d3.select('#map');svg.selectAll('*').remove();const W=Math.max(760,document.querySelector('#v-map .scroll').clientWidth-2),H=W*0.5;
-  svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
-  const px=lng=>(lng+170)/340*W, py=lat=>(78-lat)/138*H;
-  for(let lng=-150;lng<=180;lng+=30)svg.append('line').attr('class','gl').attr('x1',px(lng)).attr('x2',px(lng)).attr('y1',0).attr('y2',H);
-  for(let lat=-60;lat<=75;lat+=15)svg.append('line').attr('class','gl').attr('x1',0).attr('x2',W).attr('y1',py(lat)).attr('y2',py(lat));
-  svg.append('line').attr('x1',0).attr('x2',W).attr('y1',py(0)).attr('y2',py(0)).attr('stroke','var(--line)').attr('stroke-dasharray','4 4');
-  [['צפון אמריקה',50,-110],['דרום אמריקה',-20,-60],['אירופה',62,5],['אסיה',55,95],['אוקיאניה',-38,145],['אפריקה',5,20]].forEach(([n,la,lo])=>svg.append('text').attr('x',px(lo)).attr('y',py(la)).attr('text-anchor','middle').style('font-size','13px').style('letter-spacing','.1em').style('opacity',.6).text(n));
-  const c=d3.rollups(L.filter(a=>a.c&&CN[a.c]),v=>v.length,a=>a.c).sort((a,b)=>b[1]-a[1]);const r=d3.scaleSqrt().domain([1,d3.max(c,d=>d[1])||1]).range([5,Math.max(26,W/30)]);
-  c.forEach(([k,n])=>{const[nm,la,lo]=CN[k];const g=svg.append('g').attr('transform',`translate(${px(lo)},${py(la)})`).style('cursor','pointer').on('click',()=>{mapSel=mapSel===k?'':k;drawMap(L)});
+  if(!LAND){if(!LANDP)LANDP=fetch('land.json').then(r=>r.json()).then(j=>{LAND=j}).catch(()=>{LAND={type:'FeatureCollection',features:[]}});LANDP.then(()=>{if(VIEW==='map')drawMap(L)})}
+  const svg=d3.select('#map');svg.selectAll('*').remove();const W=Math.max(320,document.querySelector('#v-map .scroll').clientWidth-2),H=Math.round(W*0.52);
+  svg.attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`).style('touch-action','none');
+  const proj=d3.geoNaturalEarth1().fitExtent([[8,8],[W-8,H-8]],{type:'MultiPoint',coordinates:[[-168,-56],[180,76],[-168,76],[180,-56]]});
+  const path=d3.geoPath(proj);
+  svg.append('rect').attr('class','sea').attr('width',W).attr('height',H);
+  const z=svg.append('g');
+  z.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
+  if(LAND)z.append('path').attr('class','land').attr('d',path(LAND));
+  const c=d3.rollups(L.filter(a=>a.c&&CN[a.c]),v=>v.length,a=>a.c).sort((a,b)=>b[1]-a[1]);const r=d3.scaleSqrt().domain([1,d3.max(c,d=>d[1])||1]).range([4,Math.max(20,W/40)]);
+  const gs=c.map(([k,n])=>{const[nm,la,lo]=CN[k];const[x,y]=proj([lo,la]);const g=z.append('g').attr('data-x',x).attr('data-y',y).attr('transform',`translate(${x},${y})`).style('cursor','pointer').on('click',ev=>{ev.stopPropagation();mapSel=mapSel===k?'':k;drawMap(L)});
     g.append('circle').attr('class','bubble'+(mapSel===k?' on':'')).attr('r',r(n)).append('title').text(`${nm}: ${n}`);
-    if(n>=3||mapSel===k)g.append('text').attr('class','blabel').attr('y',r(n)+12).attr('text-anchor','middle').text(`${nm} ${n}`)});
+    g.append('text').attr('class','blabel').attr('data-n',n).attr('y',r(n)+12).attr('text-anchor','middle').text(`${nm} ${n}`);return g});
+  const upd=k=>{gs.forEach(g=>{const n=+g.select('text').attr('data-n');g.attr('transform',`translate(${g.attr('data-x')},${g.attr('data-y')}) scale(${1/k})`);g.select('text').style('display',(n>=3||k>=2.5||g.select('circle').classed('on'))?null:'none')});z.select('.land').attr('stroke-width',1/k);z.select('.grat').attr('stroke-width',.6/k)};
+  const zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[W,H]]).on('zoom',ev=>{MAPT=ev.transform;z.attr('transform',ev.transform);upd(ev.transform.k)});
+  svg.call(zoom).on('dblclick.zoom',null);
+  if(MAPT)svg.call(zoom.transform,MAPT);else upd(1);
+  const goTo=(lo1,la1,lo2,la2)=>{const[a,b]=[proj([lo1,la1]),proj([lo2,la2])];const k=Math.min(12,.92/Math.max((b[0]-a[0])/W,(b[1]-a[1])/H));svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(a[0]+b[0])/2,-(a[1]+b[1])/2))};
+  const btns=document.getElementById('mapzoom');
+  btns.innerHTML=[['world','כל העולם'],['eu','אירופה'],['na','צפון אמריקה'],['sa','דרום אמריקה'],['as','אסיה']].map(([k,l])=>`<button class="chip" type="button" data-z="${k}">${l}</button>`).join('')+'<span class="mzh">גלילה או צביטה מגדילות, גרירה מזיזה</span>';
+  btns.onclick=ev=>{const b=ev.target.closest('[data-z]');if(!b)return;({world:()=>svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity),eu:()=>goTo(-11,71,32,35),na:()=>goTo(-128,62,-60,15),sa:()=>goTo(-85,13,-33,-56),as:()=>goTo(60,55,150,-12)})[b.dataset.z]()};
   const box=document.getElementById('maplist');const unk=L.filter(a=>!a.c).length;
   if(mapSel){const items=L.filter(a=>a.c===mapSel);box.innerHTML=`<div class="vhead"><h2>${CN[mapSel][0]}</h2><p>${items.length} אלבומים. לחיצה נוספת על העיגול מבטלת את הבחירה.</p></div><div class="grid"></div>`;drawGrid(items,box.querySelector('.grid'))}
   else box.innerHTML=`<p class="vhead" style="color:var(--muted)">בחרו מדינה במפה. ${unk?`${unk} אלבומים בלי מדינה מזוהה מופיעים בקטלוג ובציר הזמן.`:''}</p>`;
