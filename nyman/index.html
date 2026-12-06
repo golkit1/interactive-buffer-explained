@@ -247,7 +247,8 @@ function renderTimeline(L){
 }
 let csort='count';
 let closedG=new Set();try{closedG=new Set(JSON.parse(localStorage.getItem('nyman-closedg')||'[]'))}catch(e){}
-const saveG=()=>{try{localStorage.setItem('nyman-closedg',JSON.stringify([...closedG]))}catch(e){}};
+let openC=new Set();try{openC=new Set(JSON.parse(localStorage.getItem('nyman-openc')||'[]'))}catch(e){}
+const saveG=()=>{try{localStorage.setItem('nyman-closedg',JSON.stringify([...closedG]));localStorage.setItem('nyman-openc',JSON.stringify([...openC]))}catch(e){}};
 const BANDS=new Set(['Portsmouth Sinfonia','Scratch Orchestra','Sonic Arts Union','ABBA','AMM','Can','Kraftwerk','Pink Floyd','Soft Machine','Tangerine Dream','Matching Moles','Velvet Underground','Village People','Aphex Twin','Sylvester','Musica Elettronica Viva','Gruppo di Improvvisazione Nuova Consonanza','Emerson Lake and Palmer','Frank Zappa and the Mothers of Invention','Grandmaster Flash and The Furious Five','Yes (Rick Wakeman)','Afrika Bambaataa']);
 const surname=c=>{if(c.startsWith('The ')||BANDS.has(c))return c.replace(/^The /,'');const w=c.replace(/\s*\(.*\)/,'').split(' ');const i=w.findIndex((x,k)=>k>0&&/^(de|De|La|Le|von|van)$/.test(x));return (i>0?w.slice(i):w.slice(-1)).join(' ')};
 function renderComposers(L){
@@ -261,7 +262,7 @@ function renderComposers(L){
   else if(csort==='country'){
     const G=new Map();for(const x of A){const k=x[1][0].k||'לא ידוע';if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
     const GS=[...G].sort((a,b)=>(a[0]==='לא ידוע')-(b[0]==='לא ידוע')||b[1].length-a[1].length||a[0].localeCompare(b[0],'he'));
-    body=GS.map(([k,xs])=>`<details class="cgrp" data-g="${esc(k)}"${closedG.has(k)?'':' open'}><summary class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div></details>`).join('');
+    body=GS.map(([k,xs])=>`<details class="cgrp" data-g="${esc(k)}" data-m="c"${openC.has(k)?' open':''}><summary class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div></details>`).join('');
   }else{
     if(csort==='az')A.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0])));
     else if(csort==='year')A.sort((a,b)=>first(a[1])-first(b[1])||surname(a[0]).localeCompare(surname(b[0])));
@@ -271,7 +272,7 @@ function renderComposers(L){
     else body=`<div class="complist">${A.map(card).join('')}</div>`;
   }
   $('v-composers').innerHTML=ctl+body;
-  $('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.addEventListener('toggle',()=>{e.open?closedG.delete(e.dataset.g):closedG.add(e.dataset.g);saveG()}));
+  $('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.addEventListener('toggle',()=>{if(e.dataset.m==='c'){e.open?openC.add(e.dataset.g):openC.delete(e.dataset.g)}else{e.open?closedG.delete(e.dataset.g):closedG.add(e.dataset.g)}saveG()}));
   const ga=$('gAll'),gn=$('gNone');
   if(ga)ga.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=true)};
   if(gn)gn.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=false)};
