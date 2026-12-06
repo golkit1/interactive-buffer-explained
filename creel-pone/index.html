@@ -165,6 +165,7 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
       <select id="fStu" aria-label="אולפן"></select>
       <select id="fGen" aria-label="סגנון"></select>
       <select id="fCou" aria-label="מדינה"></select>
+      <span class="chips" id="geoT" role="group" aria-label="מדינה לפי"><button class="chip" type="button" data-g="c" aria-pressed="true">מקום היצירה</button><button class="chip" type="button" data-g="o" aria-pressed="false">מוצא המלחין</button></span>
             <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fYt"> רק עם יוטיוב</label>
       <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="fFav"> ★ רק מועדפים <span id="favN"></span></label>
       <button type="button" class="reset" id="shareFav">שיתוף המועדפים</button>
@@ -222,7 +223,7 @@ function shareFavs(){const box=document.getElementById('shareBox');if(!FAV.size)
   shareUrl.select();shareX.onclick=()=>{box.hidden=true};
   shareCopy.onclick=async()=>{try{await navigator.clipboard.writeText(url);shareCopy.textContent='הועתק ✓'}catch(e){shareUrl.select();shareCopy.textContent='סמנו והעתיקו ידנית'}}}
 function toggleFav(n){FAV.has(n)?FAV.delete(n):FAV.add(n);saveFav()}
-const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],PR:['פוארטו ריקו',18.2,-66.5],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78]};
+const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],PR:['פוארטו ריקו',18.2,-66.5],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78],IR:['איראן',32.5,53.5],TR:['טורקיה',39,35],KR:['קוריאה',36,128]};
 const INS={synth:'סינתיסייזר (לא צוין דגם)',tape:'סרט מגנטי / קונקרט',computer:'מחשב',modular:'מודולרי',moog:'מוג',ems:'EMS / סינתי',serge:'סרג׳',buchla:'בוכלה',arp:'ARP',organ:'עוגב',ondes:'אונד מרטנו',roland:'רולנד',synclavier:'סינקלביר',trautonium:'טראוטוניום',theremin:'תרמין',yamaha:'ימאהה',fairlight:'פיירלייט',vocoder:'ווקודר',eml:'EML',korg:'קורג',putney:'פטני',oberheim:'אוברהיים',polyfusion:'פוליפיוז׳ן',rca:'RCA',mellotron:'מלוטרון',strings:'כלי קשת',winds:'כלי נשיפה',piano:'פסנתר',percussion:'כלי הקשה',voice:'קול',guitar:'גיטרה',orchestra:'תזמורת / אנסמבל',prepared:'פסנתר מוכן'};
 const GEN={composition:'מוזיקה עכשווית',minimalism:'מינימליזם',improv:'אימפרוביזציה וג׳אז חופשי',psych:'פסיכדליה','sound art':'אמנות קול',library:'מוזיקת ספרייה','sound poetry':'שירת קול',folk:'פולק',soundtrack:'פסקול','art punk':'ארט פאנק',radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
 const MED={synth:'סינתיסייזרים',computer:'מחשב',tape:'סרט מגנטי',other:'אקוסטי / פיסול צלילי, בלי אלקטרוניקה',none:'לא צוין בתיאור'};
@@ -231,6 +232,7 @@ const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'comp
 const mcol=m=>`var(--m-${m})`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CTX={radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
+let GEO='c';const org=a=>a.o&&a.o.length?a.o:(a.c?[a.c]:[]);const ck=a=>GEO==='o'?(org(a)[0]||''):a.c;
 let COV={};let DATA=[],BY={},BACK={},F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false,list:null},VIEW='timeline',mapSel='',COMP=[];
 
 fetch('catalog.json').then(r=>r.json()).then(d=>{DATA=d;d.forEach(a=>{a.g=a.g.concat(a.x||[]);a.m=med(a);BY[a.n]=a;a.blob=(a.n+' '+a.a+' '+a.t+' '+a.d+' '+a.l.join(' ')).toLowerCase()});
@@ -247,29 +249,34 @@ function init(){
   document.getElementById('decades').innerHTML=['1950','1960','1970','1980'].map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="false">${d.slice(2)}׳</button>`).join('');
   opt(fMed,'כל המדיומים',MED,cnt(a=>a.m));opt(fIns,'כל הכלים',INS,cnt(a=>a.i));
   const stu={};DATA.forEach(a=>a.s.forEach(s=>stu[s]=s));opt(fStu,'כל האולפנים',stu,cnt(a=>a.s));
-  opt(fGen,'כל הסגנונות',GEN,cnt(a=>a.g));const cc={};Object.keys(CN).forEach(k=>cc[k]=CN[k][0]);cc['?']='לא זוהתה';opt(fCou,'כל המדינות',cc,cnt(a=>a.c||'?'));
+  opt(fGen,'כל הסגנונות',GEN,cnt(a=>a.g));const cc={};Object.keys(CN).forEach(k=>cc[k]=CN[k][0]);cc['?']='לא זוהתה';opt(fCou,'כל המדינות',cc,cnt(a=>ck(a)||'?'));
   const leg=Object.entries(MED).map(([k,v])=>`<span><i style="background:${mcol(k)}"></i>${v}</span>`).join('');legend1.innerHTML=leg;legend2.innerHTML=leg+'<span>גודל = מספר הקשרים</span>';
   q.addEventListener('input',()=>{F.q=q.value.trim().toLowerCase();render()});
   decades.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;F.dec.has(d)?F.dec.delete(d):F.dec.add(d);b.setAttribute('aria-pressed',F.dec.has(d));render()});
   [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou']].forEach(([id,k])=>document.getElementById(id).addEventListener('change',e=>{F[k]=e.target.value;render()}));
   fYt.addEventListener('change',()=>{F.yt=fYt.checked;render()});
+  geoT.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;setGeo(b.dataset.g);render()});
   fFav.addEventListener('change',()=>{F.fav=fFav.checked;render()});shareFav.addEventListener('click',shareFavs);saveFav();
-  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false,list:null};sharedUI();shareBox.hidden=true;q.value='';fYt.checked=false;fFav.checked=false;['fMed','fIns','fStu','fGen','fCou'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';render()});
+  reset.addEventListener('click',()=>{F={q:'',dec:new Set(),med:'',ins:'',stu:'',gen:'',cou:'',ctx:'',yt:false,fav:false,list:null};sharedUI();shareBox.hidden=true;q.value='';fYt.checked=false;fFav.checked=false;['fMed','fIns','fStu','fGen','fCou'].forEach(i=>document.getElementById(i).value='');decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));mapSel='';setGeo('c');render()});
   scrim.addEventListener('click',closeD);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
   window.addEventListener('hashchange',route);route();
 }
+function setGeo(g){GEO=g==='o'?'o':'c';geoT.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===GEO));const v=fCou.value;const cc={};Object.keys(CN).forEach(k=>cc[k]=CN[k][0]);cc['?']='לא זוהתה';opt(fCou,'כל המדינות',cc,cnt(a=>GEO==='o'?org(a):(a.c||'?')));fCou.value=v;
+  const mh=document.querySelector('#v-map .vhead h2');if(mh)mh.textContent=GEO==='o'?'מפת מוצא המלחינים':'מפת מדינות היצירה';
+  const mp=document.querySelector('#v-map .vhead p');if(mp)mp.textContent=GEO==='o'?'המדינה היא ארץ המוצא של המלחין או הקבוצה, גם אם המוזיקה נוצרה במקום אחר. באוספים של כמה מלחינים נספרת כל ארץ מוצא. לחיצה על מדינה מציגה את האלבומים שלה.':'המדינה היא המקום שבו המוזיקה נוצרה: איפה המלחין פעל והקליט. גודל העיגול לפי מספר האלבומים. לחיצה על מדינה מציגה את האלבומים שלה.';
+  const th=document.querySelector('#v-timeline .vhead h2');if(th)th.textContent=GEO==='o'?'ציר זמן לפי מוצא המלחין':'ציר זמן לפי מקום היצירה'}
 function pass(a){
   if(F.q&&!a.blob.includes(F.q))return false;
   if(F.dec.size&&!(a.dec.length?a.dec.some(d=>F.dec.has(d)):(a.y0&&F.dec.has(String(Math.floor(a.y0/10)*10)))))return false;
   if(F.med&&a.m!==F.med)return false; if(F.ins&&!a.i.includes(F.ins))return false; if(F.stu&&!a.s.includes(F.stu))return false;
-  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(a.c||'?')!==F.cou)return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; if(F.list&&!F.list.has(a.n))return false; return true}
+  if(F.gen&&!a.g.includes(F.gen))return false; if(F.cou&&(GEO==='o'?(org(a).length?org(a):['?']).indexOf(F.cou)<0:(a.c||'?')!==F.cou))return false; if(F.yt&&!a.yt)return false; if(F.fav&&!FAV.has(a.n))return false; if(F.list&&!F.list.has(a.n))return false; return true}
 let OPEN='';
-function writeHash(){const p=new URLSearchParams();if(F.q)p.set('q',F.q);if(F.dec.size)p.set('dec',[...F.dec].join(','));['med','ins','stu','gen','cou'].forEach(k=>{if(F[k])p.set(k,F[k])});if(F.yt)p.set('yt','1');if(F.fav)p.set('fav','1');if(F.list)p.set('list',[...F.list].join(','));if(OPEN)p.set('a',OPEN);
+function writeHash(){const p=new URLSearchParams();if(F.q)p.set('q',F.q);if(F.dec.size)p.set('dec',[...F.dec].join(','));['med','ins','stu','gen','cou'].forEach(k=>{if(F[k])p.set(k,F[k])});if(F.yt)p.set('yt','1');if(F.fav)p.set('fav','1');if(F.list)p.set('list',[...F.list].join(','));if(GEO==='o')p.set('geo','o');if(OPEN)p.set('a',OPEN);
   const qs=p.toString();try{history.replaceState(null,'','#'+VIEW+(qs?'?'+qs:''))}catch(e){}}
 function applyParams(p){F.q=(p.get('q')||'').toLowerCase();q.value=p.get('q')||'';F.dec=new Set((p.get('dec')||'').split(',').filter(Boolean));
   decades.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',F.dec.has(b.dataset.d)));
   [['fMed','med'],['fIns','ins'],['fStu','stu'],['fGen','gen'],['fCou','cou']].forEach(([id,k])=>{F[k]=p.get(k)||'';document.getElementById(id).value=F[k]});
-  F.yt=p.get('yt')==='1';fYt.checked=F.yt;F.fav=p.get('fav')==='1';fFav.checked=F.fav;F.list=p.get('list')?new Set(p.get('list').split(',').filter(Boolean)):null;sharedUI()}
+  F.yt=p.get('yt')==='1';fYt.checked=F.yt;F.fav=p.get('fav')==='1';fFav.checked=F.fav;F.list=p.get('list')?new Set(p.get('list').split(',').filter(Boolean)):null;sharedUI();if((p.get('geo')||'c')!==GEO)setGeo(p.get('geo')||'c')}
 function route(){const raw=location.hash.slice(1);const [h,qs]=raw.split('?');VIEW=['timeline','map','links','composers','catalog'].includes(h)?h:'timeline';
   let openA='';if(qs!==undefined){const p=new URLSearchParams(qs);applyParams(p);openA=p.get('a')||''}
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===VIEW?'page':'false'));
@@ -304,11 +311,11 @@ function drawComp(L){const ok=new Set(L.map(a=>a.n));const list=COMP.filter(c=>[
 
 function drawTL(L){
   const svg=d3.select('#tl');svg.selectAll('*').remove();
-  const rows=d3.rollups(L.filter(a=>a.y0),v=>v.length,a=>a.c||'?').sort((a,b)=>a[0]==='?'?1:b[0]==='?'?-1:b[1]-a[1]);
+  const rows=d3.rollups(L.filter(a=>a.y0),v=>v.length,a=>ck(a)||'?').sort((a,b)=>a[0]==='?'?1:b[0]==='?'?-1:b[1]-a[1]);
   if(!rows.length){svg.attr('width',300).attr('height',60).append('text').attr('x',150).attr('y',35).attr('text-anchor','middle').text('אין תוצאות');return}
   const W=Math.max(900,document.querySelector('#v-timeline .scroll').clientWidth-2);
   const eraOf=a=>{if(a.cy&&a.cy[0]<a.y0)return Math.max(a.cy[0],1945);const e=a.dec&&a.dec.length?Math.min(...a.dec.map(Number)):null;return e&&e<Math.floor(a.y0/10)*10?Math.max(e,1945):null};
-  const byLane=d3.group(L.filter(a=>a.y0),a=>a.c||'?');const pack={};
+  const byLane=d3.group(L.filter(a=>a.y0),a=>ck(a)||'?');const pack={};
   rows.forEach(([k])=>{const items=(byLane.get(k)||[]).slice().map(a=>({a,s:Math.min(eraOf(a)||a.y0,a.y0),e:Math.min(Math.max(a.y1||a.y0,a.y0),1992)})).sort((p,q)=>p.s-q.s||p.e-q.e);
     const ends=[];items.forEach(it=>{let r=ends.findIndex(e=>e<it.s-0.6);if(r<0){r=ends.length;ends.push(0)}ends[r]=it.e;it.r=r});pack[k]={items,n:Math.max(1,ends.length)}});
   const lh=r=>Math.max(26,pack[r[0]].n*8+12);
@@ -336,7 +343,7 @@ function drawMap(L){
   const z=svg.append('g');
   z.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
   if(LAND)z.append('path').attr('class','land').attr('d',path(LAND));
-  const c=d3.rollups(L.filter(a=>a.c&&CN[a.c]),v=>v.length,a=>a.c).sort((a,b)=>b[1]-a[1]);const r=d3.scaleSqrt().domain([1,d3.max(c,d=>d[1])||1]).range([4,Math.max(20,W/40)]);
+  const c=GEO==='o'?d3.rollups(L.flatMap(a=>org(a).filter(k=>CN[k]).map(k=>({k}))),v=>v.length,d=>d.k).sort((a,b)=>b[1]-a[1]):d3.rollups(L.filter(a=>a.c&&CN[a.c]),v=>v.length,a=>a.c).sort((a,b)=>b[1]-a[1]);const r=d3.scaleSqrt().domain([1,d3.max(c,d=>d[1])||1]).range([4,Math.max(20,W/40)]);
   const gs=c.map(([k,n])=>{const[nm,la,lo]=CN[k];const[x,y]=proj([lo,la]);const g=z.append('g').attr('data-x',x).attr('data-y',y).attr('transform',`translate(${x},${y})`).style('cursor','pointer').on('click',ev=>{ev.stopPropagation();mapSel=mapSel===k?'':k;drawMap(L)});
     g.append('circle').attr('class','bubble'+(mapSel===k?' on':'')).attr('r',r(n)).append('title').text(`${nm}: ${n}`);
     g.append('text').attr('class','blabel').attr('data-n',n).attr('y',r(n)+12).attr('text-anchor','middle').text(`${nm} ${n}`);return g});
@@ -348,8 +355,8 @@ function drawMap(L){
   const btns=document.getElementById('mapzoom');
   btns.innerHTML=[['world','כל העולם'],['eu','אירופה'],['na','צפון אמריקה'],['sa','דרום אמריקה'],['as','אסיה']].map(([k,l])=>`<button class="chip" type="button" data-z="${k}">${l}</button>`).join('')+'<span class="mzh">גלילה או צביטה מגדילות, גרירה מזיזה</span>';
   btns.onclick=ev=>{const b=ev.target.closest('[data-z]');if(!b)return;({world:()=>svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity),eu:()=>goTo(-11,71,32,35),na:()=>goTo(-128,62,-60,15),sa:()=>goTo(-85,13,-33,-56),as:()=>goTo(60,55,150,-12)})[b.dataset.z]()};
-  const box=document.getElementById('maplist');const unk=L.filter(a=>!a.c).length;
-  if(mapSel){const items=L.filter(a=>a.c===mapSel);box.innerHTML=`<div class="vhead"><h2>${CN[mapSel][0]}</h2><p>${items.length} אלבומים. לחיצה נוספת על העיגול מבטלת את הבחירה.</p></div><div class="grid"></div>`;drawGrid(items,box.querySelector('.grid'))}
+  const box=document.getElementById('maplist');const unk=L.filter(a=>!ck(a)).length;
+  if(mapSel){const items=L.filter(a=>GEO==='o'?org(a).includes(mapSel):a.c===mapSel);box.innerHTML=`<div class="vhead"><h2>${CN[mapSel][0]}</h2><p>${items.length} אלבומים. לחיצה נוספת על העיגול מבטלת את הבחירה.</p></div><div class="grid"></div>`;drawGrid(items,box.querySelector('.grid'))}
   else box.innerHTML=`<p class="vhead" style="color:var(--muted)">בחרו מדינה במפה. ${unk?`${unk} אלבומים בלי מדינה מזוהה מופיעים בקטלוג ובציר הזמן.`:''}</p>`;
 }
 
@@ -387,7 +394,7 @@ function openD(n){const a=BY[n];if(!a)return;const back=(BACK[n]||[]).filter(x=>
   const rel=(arr)=>arr.map(r=>BY[r]?`<button type="button" data-n="${esc(r)}" title="${esc(BY[r].a)}"><span dir="ltr">CP ${esc(r)}</span> · ${esc(BY[r].a.split(/[,;]/)[0].slice(0,26))}</button>`:'').join('');
   drawer.innerHTML=`<button class="close" type="button" id="dclose">סגירה</button>${COV[a.h]?`<img class="dcov" src="${COV[a.h]}" alt="עטיפת האלבום">`:''}<div class="num" dir="ltr">CP ${esc(a.n)}${a.tr?' · re-edition':''}</div><h3 dir="auto">${esc(a.a)}</h3><p class="sub" dir="auto">${esc(a.t)}</p>
   <div class="links"><a class="pri" href="https://alphastate.nyc/products/${esc(a.h)}" target="_blank" rel="noopener">לעמוד האלבום בחנות</a>${a.yt?'<button type="button" class="favbtn" id="dplay">▶ האזנה כאן</button>':''}<a href="${yt}" target="_blank" rel="noopener">${a.yt?'פתיחה ביוטיוב':'חיפוש בגוגל'}</a><button type="button" class="favbtn" id="dfav" aria-pressed="${FAV.has(a.n)}">${FAV.has(a.n)?'★ במועדפים':'☆ הוספה למועדפים'}</button></div><div id="dplayer"></div>
-  <dl><dt>שנות הוצאה</dt><dd><span dir="ltr">${yrs}</span></dd>${a.cy?`<dt>שנות יצירה</dt><dd><span dir="ltr">${a.cy[0]===a.cy[1]?a.cy[0]:a.cy[0]+'–'+a.cy[1]}</span></dd>`:''}<dt>מדינה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd><dt>מדיום</dt><dd>${MED[a.m]}</dd>
+  <dl><dt>שנות הוצאה</dt><dd><span dir="ltr">${yrs}</span></dd>${a.cy?`<dt>שנות יצירה</dt><dd><span dir="ltr">${a.cy[0]===a.cy[1]?a.cy[0]:a.cy[0]+'–'+a.cy[1]}</span></dd>`:''}<dt>מקום היצירה</dt><dd>${a.c&&CN[a.c]?CN[a.c][0]:'לא זוהתה'}</dd>${a.o&&a.o.length&&a.o.join()!==a.c?`<dt>מוצא המלחין</dt><dd>${a.o.map(k=>CN[k]?CN[k][0]:k).join(' · ')}</dd>`:''}<dt>מדיום</dt><dd>${MED[a.m]}</dd>
   ${a.i.length?`<dt>כלים</dt><dd>${a.i.map(i=>esc(INS[i]||i)).join(' · ')}</dd>`:''}${a.s.length?`<dt>אולפן</dt><dd dir="auto">${a.s.map(esc).join(' · ')}</dd>`:''}
   ${a.g.length?`<dt>סגנון</dt><dd>${a.g.map(g=>esc(GEN[g]||g)).join(' · ')}</dd>`:''}${a.l.length?`<dt>הוצאה מקורית</dt><dd dir="ltr" style="text-align:right">${a.l.map(esc).join(' / ')}</dd>`:''}<dt>דיסקים</dt><dd>${a.dl}</dd></dl>
   ${a.r.length?`<div style="font-size:13px;color:var(--muted)">ויטמן מפנה מכאן אל (עם המשפט שבו ההפניה מופיעה)</div><div class="rellist">${relw(a.r,r=>(a.ctx||{})[r])}</div>`:''}${back.length?`<div style="font-size:13px;color:var(--muted)">אלבומים שמפנים לכאן</div><div class="rellist">${relw(back,r=>(BY[r].ctx||{})[a.n])}</div>`:''}
