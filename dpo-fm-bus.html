@@ -15,7 +15,7 @@
     --teal:#2F8F82; --teal-soft:#C4E6E0; --red:#C0392B; --lin:#2F6F6B; --exp:#C15A4E;
     --radius:12px; --shadow: 0 1px 2px rgba(36,31,26,0.06), 0 4px 12px rgba(36,31,26,0.05);
   }
-  @media (prefers-color-scheme: dark){
+  @media (prefers-color-scheme: no-dark){
     :root:not([data-theme="light"]){
       --bg:#1B1815; --panel:#242019; --ink:#F3EEE6; --ink-soft:#B4A99B; --line:#3A342B;
       --blue:#7FA0DE; --blue-soft:#31446B; --cream-line:#5C5340;
@@ -50,7 +50,7 @@
   /* module face: VCO A | FM Bus | VCO B — as on the panel */
   .module-face{direction:ltr;display:grid;grid-template-columns:1fr 168px 1fr;gap:6px;padding:6px;border-radius:12px;background:linear-gradient(160deg,#e9e9e7,#cfcfcc);border:1px solid #b9b9b5;}
   .module-face > *{direction:rtl;}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .module-face{background:linear-gradient(160deg,#3a3835,#2a2826);border-color:#4a4743;} }
+  @media (prefers-color-scheme: no-dark){ :root:not([data-theme="light"]) .module-face{background:linear-gradient(160deg,#3a3835,#2a2826);border-color:#4a4743;} }
   :root[data-theme="dark"] .module-face{background:linear-gradient(160deg,#3a3835,#2a2826);border-color:#4a4743;}
 
   .card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:5px;min-width:0;}
@@ -148,7 +148,7 @@
   .bus-title{font-size:14px;}
   .vco-tag{font-size:14px;}
 
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--ink-soft:#C2B8AA;} }
+  @media (prefers-color-scheme: no-dark){ :root:not([data-theme="light"]){--ink-soft:#C2B8AA;} }
   :root[data-theme="dark"]{--ink-soft:#C2B8AA;}
 </style>
 </head>

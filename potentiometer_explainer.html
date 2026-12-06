@@ -16,7 +16,7 @@
   --green:#3B6D11;--green-bg:#eaf3de;--green-txt:#3B6D11;
   --r:10px;--rs:6px;
 }
-@media(prefers-color-scheme:dark){:root{
+@media(prefers-color-scheme: no-dark){:root{
   --bg:#1e1e1c;--bg2:#2a2a27;--bg3:#252523;
   --text:#e8e6de;--text2:#9c9a92;
   --bd:rgba(255,255,255,0.10);--bd2:rgba(255,255,255,0.28);
@@ -324,7 +324,7 @@ function svgAngleToPos(dx, dy){
 
 /* draw pot SVG */
 function drawPot(){
-  const dk = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dk = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const trackColor = dk ? '#444' : '#d0cec5';
   const progColor = '#185FA5';
 

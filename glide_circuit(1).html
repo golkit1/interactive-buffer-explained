@@ -16,7 +16,7 @@
   --green:#3B6D11;--green-bg:#eaf3de;--green-txt:#3B6D11;
   --r:10px;--rs:6px;
 }
-@media(prefers-color-scheme:dark){:root{
+@media(prefers-color-scheme: no-dark){:root{
   --bg:#1e1e1c;--bg2:#2a2a27;--bg3:#252523;
   --text:#e8e6de;--text2:#9c9a92;
   --bd:rgba(255,255,255,0.10);--bd2:rgba(255,255,255,0.26);
@@ -52,7 +52,7 @@ h1{font-size:20px;font-weight:500;margin-bottom:2px}
 .mcard.good{border-color:var(--green);background:var(--green-bg)}
 .mcard.mid {border-color:var(--amber);background:var(--amber-bg)}
 .mcard.bad {border-color:var(--red);background:#fcebeb}
-@media(prefers-color-scheme:dark){.mcard.bad{background:#501313}}
+@media(prefers-color-scheme: no-dark){.mcard.bad{background:#501313}}
 .mcard.good .mcard-val{color:var(--green-txt)}
 .mcard.mid  .mcard-val{color:var(--amber-txt)}
 .mcard.bad  .mcard-val{color:#f09595}
@@ -261,7 +261,7 @@ function draw(ph){
   const Vlo=0.7,Vhi=2.3;
   const{pts,ns}=getG();const tot=totT(ns);const tau=getTau();
   const tx=t=>PL+t/tot*CW, ty=v=>PT+(1-(v-Vlo)/(Vhi-Vlo))*CH;
-  const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+  const dk=matchMedia('(prefers-color-scheme: no-dark)').matches;
   ctx.fillStyle=dk?'#252523':'#fff';ctx.fillRect(0,0,W,H);
   const gc=dk?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
   const tc=dk?'#9c9a92':'#5f5e5a';

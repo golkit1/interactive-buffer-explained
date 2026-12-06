@@ -21,7 +21,7 @@
     --red:     #c93030;
     --r: 8px; --rl: 12px;
   }
-  @media (prefers-color-scheme: dark) {
+  @media (prefers-color-scheme: no-dark) {
     :root {
       --bg:#141412; --surface:#1e1e1b; --sf2:#262624; --sf3:#2e2e2b;
       --text:#e8e6de; --text2:#a8a69e; --text3:#5c5b56;
@@ -1351,7 +1351,7 @@ function drawPotCanvas() {
   const ctx = cv.getContext('2d');
   ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC   = dark?'rgba(255,255,255,0.02)':'rgba(0,0,0,0.018)';
   const gridC = dark?'rgba(220,218,210,0.07)':'rgba(20,20,18,0.06)';
   const zeroC = dark?'rgba(220,218,210,0.16)':'rgba(20,20,18,0.12)';
@@ -1476,7 +1476,7 @@ function drawPreampCanvas() {
   const ctx = cv.getContext('2d');
   ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC   = dark?'rgba(255,255,255,0.02)':'rgba(0,0,0,0.018)';
   const gridC = dark?'rgba(220,218,210,0.07)':'rgba(20,20,18,0.06)';
   const zeroC = dark?'rgba(220,218,210,0.16)':'rgba(20,20,18,0.12)';
@@ -1597,7 +1597,7 @@ function drawBufExCanvas() {
   const ctx = cv.getContext('2d');
   ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark   = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark   = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC    = dark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.018)';
   const gridC  = dark ? 'rgba(220,218,210,0.07)'  : 'rgba(20,20,18,0.06)';
   const zeroC  = dark ? 'rgba(220,218,210,0.16)'  : 'rgba(20,20,18,0.12)';
@@ -1686,7 +1686,7 @@ function drawBufExCanvas() {
   }
 
   /* ── moving cursor line + voltage labels ── */
-  const dark2 = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark2 = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const cursorC = dark2 ? 'rgba(220,218,210,0.25)' : 'rgba(20,20,18,0.18)';
   ctx.strokeStyle = cursorC; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
   ctx.beginPath(); ctx.moveTo(cursorX, 4); ctx.lineTo(cursorX, CH-4); ctx.stroke();
@@ -1934,7 +1934,7 @@ function setFilterType(type, btn) {
 function drawFilterSchematic() {
   const svg = byId('filter-svg'); if (!svg) return;
   const s = st.filter;
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const tc = dark ? 'rgba(220,218,210,0.75)' : 'rgba(20,20,18,0.7)';
   const sc = dark ? 'rgba(220,218,210,0.5)'  : 'rgba(20,20,18,0.5)';
   const bgc = dark ? '#262624' : '#f0efe9';
@@ -2033,7 +2033,7 @@ function drawFilterCanvas() {
   const ctx = cv.getContext('2d');
   ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC   = dark?'rgba(255,255,255,0.02)':'rgba(0,0,0,0.018)';
   const gridC = dark?'rgba(220,218,210,0.07)':'rgba(20,20,18,0.06)';
   const zeroC = dark?'rgba(220,218,210,0.16)':'rgba(20,20,18,0.12)';
@@ -2191,7 +2191,7 @@ function drawSumCanvas() {
   const ctx = cv.getContext('2d');
   ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark = matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC   = dark?'rgba(255,255,255,0.02)':'rgba(0,0,0,0.018)';
   const gridC = dark?'rgba(220,218,210,0.07)':'rgba(20,20,18,0.06)';
   const zeroC = dark?'rgba(220,218,210,0.16)':'rgba(20,20,18,0.12)';
@@ -2306,7 +2306,7 @@ function drawCanvas(cid) {
   if (cv.width!==CW*dpr||cv.height!==CH*dpr){cv.width=CW*dpr;cv.height=CH*dpr;}
   const ctx=cv.getContext('2d'); ctx.save(); ctx.scale(dpr,dpr); ctx.clearRect(0,0,CW,CH);
 
-  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const dark=matchMedia('(prefers-color-scheme: no-dark)').matches;
   const bgC  =dark?'rgba(255,255,255,0.02)' :'rgba(0,0,0,0.018)';
   const gridC=dark?'rgba(220,218,210,0.07)' :'rgba(20,20,18,0.06)';
   const zeroC=dark?'rgba(220,218,210,0.16)' :'rgba(20,20,18,0.12)';

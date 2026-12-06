@@ -70,7 +70,7 @@
     --cv-trace: #ffb02e;
     --cv-glow: rgba(255,176,46,0.55);
   }
-  @media (prefers-color-scheme: dark){
+  @media (prefers-color-scheme: no-dark){
     :root:not([data-theme="light"]){
       color-scheme: dark;
       --bg-outer: #0d1613; --page-glow: #16241e; --bezel: #16221d; --panel-end: #101b16; --bezel-edge: #223028;
@@ -727,7 +727,7 @@
 
   // --- theme ---
   const themeBtn = document.getElementById('themeBtn');
-  const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  const darkMQ = window.matchMedia('(prefers-color-scheme: no-dark)');
   function effectiveTheme(){
     const t = document.documentElement.getAttribute('data-theme');
     return t || (darkMQ.matches ? 'dark' : 'light');
