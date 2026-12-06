@@ -122,7 +122,12 @@ details.sec.empty{opacity:.55}
 .yhead small{font-family:var(--f-m);font-weight:400;font-size:13px;color:var(--muted)}
 .dec{font-family:var(--f-d);font-weight:800;font-size:34px;margin:34px 0 0;color:var(--muted);border-bottom:2px solid var(--line)}
 .csort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--muted)}
-.cgroup{font-family:var(--f-d);font-size:20px;margin:22px 0 8px}
+.cgrp{margin:0}
+.cgroup{font-family:var(--f-d);font-size:20px;font-weight:700;margin:22px 0 8px;cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cgroup::-webkit-details-marker{display:none}
+.cgroup::before{content:'▾';font-size:14px;color:var(--muted);transition:transform .15s}
+.cgrp:not([open])>.cgroup::before{transform:rotate(90deg)}
+.cgrp:not([open])>.cgroup{margin-bottom:0}
 .cgroup small{font-family:var(--f-m);font-size:13px;color:var(--muted);font-weight:400}
 .complist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start}
 .complist details.sec{margin:0}
@@ -246,6 +251,8 @@ function renderTimeline(L){
   $('v-timeline').innerHTML=h||'<p class="empty-msg">אין תוצאות.</p>';
 }
 let csort='count';
+let closedG=new Set();try{closedG=new Set(JSON.parse(localStorage.getItem('manning-closedg')||'[]'))}catch(e){}
+const saveG=()=>{try{localStorage.setItem('manning-closedg',JSON.stringify([...closedG]))}catch(e){}};
 const BANDS=new Set(['ABBA','AMM','Can','Kraftwerk','Pink Floyd','Soft Machine','Tangerine Dream','Matching Moles','Velvet Underground','Village People','Aphex Twin','Sylvester','Musica Elettronica Viva','Gruppo di Improvvisazione Nuova Consonanza','Emerson Lake and Palmer','Frank Zappa and the Mothers of Invention','Grandmaster Flash and The Furious Five','Yes (Rick Wakeman)','Afrika Bambaataa']);
 const surname=c=>{if(c.startsWith('The ')||BANDS.has(c))return c.replace(/^The /,'');const w=c.replace(/\s*\(.*\)/,'').split(' ');const i=w.findIndex((x,k)=>k>0&&/^(de|De|La|Le|von|van)$/.test(x));return (i>0?w.slice(i):w.slice(-1)).join(' ')};
 function renderComposers(L){
@@ -253,22 +260,26 @@ function renderComposers(L){
   const first=ws=>Math.min(...ws.map(d=>d.y||9999));
   let A=[...M];
   const card=([c,ws])=>{const chs=[...new Set(ws.flatMap(d=>d.ch))].sort((a,b)=>a-b);const k=ws[0].k;const fy=first(ws);return `<details class="sec" style="--pc:${chs.length?pc(chs[0]):'var(--pn)'}"><summary><span class="tt"><bdi>${esc(c)}</bdi><small>${k?esc(k)+' · ':''}${chs.length?'פרקים '+chs.join(', '):'רשימת תקליטים בלבד'}${fy<9999?' · מ־'+fy:''}</small></span><span class="k">${ws.length}</span></summary><div class="rows">${ws.sort(byYear).map(d=>row(d)).join('')}</div></details>`};
-  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ מוצא'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}</div>`;
+  const ctl=`<div class="csort" role="group" aria-label="מיון יוצרים"><span>מיון:</span>${[['count','לפי מספר יצירות'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ מוצא'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${csort===v}">${l}</button>`).join('')}${csort==='country'||csort==='az'?'<button class="reset" id="gAll">פתיחת הכול</button><button class="reset" id="gNone">מזעור הכול</button>':''}</div>`;
   let body='';
   if(!A.length)body='<p class="empty-msg">אין תוצאות.</p>';
   else if(csort==='country'){
     const G=new Map();for(const x of A){const k=x[1][0].k||'לא ידוע';if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
     const GS=[...G].sort((a,b)=>(a[0]==='לא ידוע')-(b[0]==='לא ידוע')||b[1].length-a[1].length||a[0].localeCompare(b[0],'he'));
-    body=GS.map(([k,xs])=>`<h3 class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></h3><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div>`).join('');
+    body=GS.map(([k,xs])=>`<details class="cgrp" data-g="${esc(k)}"${closedG.has(k)?'':' open'}><summary class="cgroup">${esc(k)} <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0]))).map(card).join('')}</div></details>`).join('');
   }else{
     if(csort==='az')A.sort((a,b)=>surname(a[0]).localeCompare(surname(b[0])));
     else if(csort==='year')A.sort((a,b)=>first(a[1])-first(b[1])||surname(a[0]).localeCompare(surname(b[0])));
     else A.sort((a,b)=>b[1].length-a[1].length||surname(a[0]).localeCompare(surname(b[0])));
     if(csort==='az'){const G=new Map();for(const x of A){const l=surname(x[0])[0].toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(x)}
-      body=[...G].map(([l,xs])=>`<h3 class="cgroup" dir="ltr">${esc(l)}</h3><div class="complist">${xs.map(card).join('')}</div>`).join('');}
+      body=[...G].map(([l,xs])=>`<details class="cgrp" data-g="${esc(l)}"${closedG.has(l)?'':' open'}><summary class="cgroup"><span dir="ltr">${esc(l)}</span> <small>${xs.length} יוצרים</small></summary><div class="complist">${xs.map(card).join('')}</div></details>`).join('');}
     else body=`<div class="complist">${A.map(card).join('')}</div>`;
   }
   $('v-composers').innerHTML=ctl+body;
+  $('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.addEventListener('toggle',()=>{e.open?closedG.delete(e.dataset.g):closedG.add(e.dataset.g);saveG()}));
+  const ga=$('gAll'),gn=$('gNone');
+  if(ga)ga.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=true)};
+  if(gn)gn.onclick=()=>{$('v-composers').querySelectorAll('details.cgrp').forEach(e=>e.open=false)};
   $('v-composers').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{csort=b.dataset.cs;try{localStorage.setItem('manning-csort',csort)}catch(e){}renderComposers(filtered())});
 }
 try{csort=localStorage.getItem('manning-csort')||'count'}catch(e){}
