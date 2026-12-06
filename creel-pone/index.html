@@ -201,7 +201,7 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
     <div class="vhead"><h2>קטלוג</h2><p>לפי מספר הקטלוג. הפס העליון בכל כרטיס מסמן את המדיום.</p></div>
     <div class="grid" id="grid"></div>
   </section>
-  <p class="note">המקור: עמודי המוצר של Alpha State NYC ופלייליסט קריל פון ביוטיוב, נובמבר 2026. שנים, מדינות, כלים ואולפנים חולצו אוטומטית מתוך התיאורים באנגלית, ולכן ייתכנו טעויות. התיאור המלא תמיד בעמוד החנות.</p>
+  <p class="note">המקורות: עמודי המוצר בחנות <a href="https://alphastate.nyc/collections/discs" target="_blank" rel="noopener">אלפא סטייט</a> ו<a href="https://www.youtube.com/playlist?list=PL0y_iwxmSWws1IUxrwfUdHDazWP1hDboB" target="_blank" rel="noopener">פלייליסט קריל פון ביוטיוב</a>, נובמבר 2026. שנות ההוצאה ומדינות ההוצאה נבדקו מול <a href="https://www.discogs.com/label/44976-Creel-Pone" target="_blank" rel="noopener">דיסקוגס</a> בדצמבר 2026. מדינת היצירה, שנות היצירה, הכלים והאולפנים חולצו מהתיאורים באנגלית ונבדקו בחלקם ידנית ובניתוח האזנה, ולכן ייתכנו טעויות. התיאור המלא תמיד בעמוד החנות.</p>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -225,9 +225,9 @@ function toggleFav(n){FAV.has(n)?FAV.delete(n):FAV.add(n);saveFav()}
 const CN={US:['ארצות הברית',39,-98],CA:['קנדה',56,-100],GB:['בריטניה',54,-2],FR:['צרפת',46.5,2.5],DE:['גרמניה',51,10],IT:['איטליה',42.5,12.5],NL:['הולנד',52.3,5.4],BE:['בלגיה',50.6,4.6],JP:['יפן',36,138],AU:['אוסטרליה',-25,134],NZ:['ניו זילנד',-41,174],SE:['שוודיה',62,15],NO:['נורווגיה',61,9],DK:['דנמרק',56,10],FI:['פינלנד',64,26],PL:['פולין',52,19],CZ:['צ׳כוסלובקיה',49.8,15.5],HU:['הונגריה',47,19.5],YU:['יוגוסלביה',44,20],ES:['ספרד',40,-3.7],PT:['פורטוגל',39.5,-8],CH:['שווייץ',46.8,8.2],AT:['אוסטריה',47.5,14.5],AR:['ארגנטינה',-34,-64],BR:['ברזיל',-10,-52],MX:['מקסיקו',23,-102],CL:['צ׳ילה',-33,-71],CU:['קובה',21.5,-79],VE:['ונצואלה',7,-66],CO:['קולומביה',4,-73],SU:['ברית המועצות',56,40],IL:['ישראל',31.5,35],PR:['פוארטו ריקו',18.2,-66.5],GR:['יוון',39,22],IN:['הודו',22,79],IS:['איסלנד',65,-18],ZA:['דרום אפריקה',-30,25],IE:['אירלנד',53,-8],RO:['רומניה',46,25],BG:['בולגריה',42.7,25.5],UY:['אורוגוואי',-33,-56],PE:['פרו',-10,-76],EC:['אקוודור',-1.5,-78]};
 const INS={synth:'סינתיסייזר (לא צוין דגם)',tape:'סרט מגנטי / קונקרט',computer:'מחשב',modular:'מודולרי',moog:'מוג',ems:'EMS / סינתי',serge:'סרג׳',buchla:'בוכלה',arp:'ARP',organ:'עוגב',ondes:'אונד מרטנו',roland:'רולנד',synclavier:'סינקלביר',trautonium:'טראוטוניום',theremin:'תרמין',yamaha:'ימאהה',fairlight:'פיירלייט',vocoder:'ווקודר',eml:'EML',korg:'קורג',putney:'פטני',oberheim:'אוברהיים',polyfusion:'פוליפיוז׳ן',rca:'RCA',mellotron:'מלוטרון',strings:'כלי קשת',winds:'כלי נשיפה',piano:'פסנתר',percussion:'כלי הקשה',voice:'קול',guitar:'גיטרה',orchestra:'תזמורת / אנסמבל',prepared:'פסנתר מוכן'};
 const GEN={composition:'מוזיקה עכשווית',minimalism:'מינימליזם',improv:'אימפרוביזציה וג׳אז חופשי',psych:'פסיכדליה','sound art':'אמנות קול',library:'מוזיקת ספרייה','sound poetry':'שירת קול',folk:'פולק',soundtrack:'פסקול','art punk':'ארט פאנק',radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
-const MED={synth:'סינתיסייזרים',computer:'מחשב',tape:'סרט מגנטי',none:'לא צוין בתיאור'};
+const MED={synth:'סינתיסייזרים',computer:'מחשב',tape:'סרט מגנטי',other:'אקוסטי / פיסול צלילי, בלי אלקטרוניקה',none:'לא צוין בתיאור'};
 const SYN=['synth','modular','moog','ems','serge','buchla','arp','roland','synclavier','yamaha','fairlight','eml','korg','putney','oberheim','polyfusion','rca','trautonium'];
-const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'computer':a.i.includes('tape')?'tape':'none';
+const med=a=>a.i.some(x=>SYN.includes(x))?'synth':a.i.includes('computer')?'computer':a.i.includes('tape')?'tape':a.ac?'other':'none';
 const mcol=m=>`var(--m-${m})`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CTX={radio:'עבודות רדיו / תסכיתים',ped:'חינוכי / פדגוגי'};
