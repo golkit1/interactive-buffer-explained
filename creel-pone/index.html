@@ -65,6 +65,14 @@ svg .bubble.on{fill-opacity:.7}
 svg .blabel{fill:var(--ink);font-family:var(--f-body);font-size:12px;pointer-events:none}
 svg .edge{stroke:var(--muted);stroke-opacity:.4;stroke-width:1.5}
 svg .edge:hover{stroke:var(--accent);stroke-opacity:1}
+.csort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.cgrp{margin:0}
+.cgroup{font-family:var(--f-display);font-size:19px;font-weight:700;margin:18px 0 8px;cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cgroup::-webkit-details-marker{display:none}
+.cgroup::before{content:'▾';font-size:14px;color:var(--muted)}
+.cgrp:not([open])>.cgroup::before{content:'◂'}
+.cgroup small{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:400}
+.cgrp.yr>.cgroup{margin:10px 0 6px;font-size:16px;padding:2px 0}
 .complist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}
 .crow{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
 .crow>button{all:unset;display:flex;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:8px 10px;cursor:pointer}
@@ -177,7 +185,8 @@ svg .dot.fav{stroke:#f5c518;stroke-width:2.4}
   </section>
   <section class="view" id="v-composers" hidden>
     <div class="vhead"><h2>מלחינים</h2><p>כל מי שמופיע כיוצר באלבום בסדרה. "מוזכר" סופר אלבומים אחרים שבתיאור שלהם מופיע השם. לחיצה על שם פותחת את הרשימה.</p></div>
-    <div id="comp" class="complist"></div>
+    <div id="csort" class="csort" role="group" aria-label="מיון מלחינים"></div>
+    <div id="comp"></div>
   </section>
   <section class="view" id="v-catalog" hidden>
     <div class="vhead"><h2>קטלוג</h2><p>לפי מספר הקטלוג. הפס העליון בכל כרטיס מסמן את המדיום.</p></div>
@@ -258,10 +267,30 @@ function route(){const raw=location.hash.slice(1);const [h,qs]=raw.split('?');VI
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+VIEW);render();if(openA&&BY[openA])openD(openA)}
 function render(){writeHash();const L=DATA.filter(pass);count.textContent=`${L.length} מתוך ${DATA.length}`;
   if(VIEW==='timeline')drawTL(L);else if(VIEW==='map')drawMap(L);else if(VIEW==='links')drawNet(L);else if(VIEW==='composers')drawComp(L);else drawGrid(L,grid)}
+let CSORT='count',OPENC=new Set(),CLOSEDG=new Set();try{CSORT=localStorage.getItem('cp_csort')||'count';OPENC=new Set(JSON.parse(localStorage.getItem('cp_openc')||'[]'));CLOSEDG=new Set(JSON.parse(localStorage.getItem('cp_closedg')||'[]'))}catch(e){}
 function drawComp(L){const ok=new Set(L.map(a=>a.n));const list=COMP.filter(c=>[...c.own].some(n=>ok.has(n)));const el=document.getElementById('comp');
   if(!list.length){el.innerHTML='<div class="empty">אין מלחינים שמתאימים לסינון.</div>';return}
   const it=n=>{const a=BY[n];return `<button type="button" data-n="${esc(n)}"><span dir="ltr">CP ${esc(n)}</span> · <span dir="auto">${esc(a.t||a.a)}</span> <small>${a.y0||''}</small></button>`};
-  el.innerHTML=list.map((c,i)=>`<div class="crow"><button type="button" data-i="${i}" aria-expanded="false"><span class="nm" dir="auto">${esc(c.nm)}</span><span class="ct">${c.own.size} אלבומים${c.men.size?` · מוזכר ${c.men.size}`:''}</span></button><div class="alb" hidden>${[...c.own].map(it).join('')}${c.men.size?'<small>מוזכר בתיאור של:</small>'+[...c.men].map(it).join(''):''}</div></div>`).join('');
+  const cou=c=>{const m={};c.own.forEach(n=>{const k=(BY[n]&&BY[n].c)||'?';m[k]=(m[k]||0)+1});return Object.entries(m).sort((x,y)=>y[1]-x[1])[0][0]};
+  const fy=c=>Math.min(...[...c.own].map(n=>(BY[n]&&BY[n].y0)||9999));
+  const sur=c=>{const w=c.nm.replace(/\s*\(.*\)/,'').trim().split(/\s+/);return w[w.length-1]};
+  const idx=new Map(list.map((c,i)=>[c,i]));
+  const row=c=>`<div class="crow"><button type="button" data-i="${idx.get(c)}" aria-expanded="false"><span class="nm" dir="auto">${esc(c.nm)}</span><span class="ct">${c.own.size} אלבומים${c.men.size?` · מוזכר ${c.men.size}`:''}${fy(c)<9999?` · מ־${fy(c)}`:''}</span></button><div class="alb" hidden>${[...c.own].map(it).join('')}${c.men.size?'<small>מוזכר בתיאור של:</small>'+[...c.men].map(it).join(''):''}</div></div>`;
+  const grp=(id,label,items,open)=>`<details class="cgrp" data-g="${esc(id)}"${open?' open':''}><summary class="cgroup">${label} <small>${items.length} מלחינים</small></summary><div class="complist">${items.map(row).join('')}</div></details>`;
+  const S=CSORT;let h='';
+  if(S==='count'){h=`<div class="complist">${list.map(row).join('')}</div>`}
+  else if(S==='country'){const G=new Map();list.forEach(c=>{const k=cou(c);if(!G.has(k))G.set(k,[]);G.get(k).push(c)});
+    h=[...G].sort((x,y)=>(x[0]==='?')-(y[0]==='?')||y[1].length-x[1].length).map(([k,xs])=>grp('c'+k,esc(CN[k]?CN[k][0]:(k==='?'?'לא ידוע':k)),xs.sort((a,b)=>sur(a).localeCompare(sur(b))),OPENC.has('c'+k))).join('')}
+  else if(S==='az'){const G=new Map();[...list].sort((a,b)=>sur(a).localeCompare(sur(b))).forEach(c=>{const l=(sur(c)[0]||'?').toUpperCase();if(!G.has(l))G.set(l,[]);G.get(l).push(c)});
+    h=[...G].map(([l,xs])=>grp('a'+l,`<span dir="ltr">${esc(l)}</span>`,xs,!CLOSEDG.has('a'+l))).join('')}
+  else{const G=new Map();[...list].sort((a,b)=>fy(a)-fy(b)||sur(a).localeCompare(sur(b))).forEach(c=>{const y=fy(c);const l=y<9999?String(y):'ללא שנה';if(!G.has(l))G.set(l,[]);G.get(l).push(c)});
+    h=[...G].map(([l,xs])=>grp('y'+l,esc(l),xs,!CLOSEDG.has('y'+l)).replace('class="cgrp"','class="cgrp yr"')).join('')}
+  el.innerHTML=h;
+  const cs=document.getElementById('csort');
+  cs.innerHTML='<span>מיון:</span>'+[['count','לפי מספר אלבומים'],['az','לפי א״ב (שם משפחה)'],['country','לפי ארץ'],['year','לפי שנה ראשונה']].map(([v,l])=>`<button class="chip" data-cs="${v}" aria-pressed="${S===v}">${l}</button>`).join('')+(S!=='count'?'<button class="reset" data-ga="1">פתיחת הכול</button><button class="reset" data-ga="0">מזעור הכול</button>':'');
+  cs.onclick=e=>{const b=e.target.closest('[data-cs]');if(b){CSORT=b.dataset.cs;try{localStorage.setItem('cp_csort',CSORT)}catch(x){}drawComp(L);return}
+    const g=e.target.closest('[data-ga]');if(g)el.querySelectorAll('details.cgrp').forEach(d=>d.open=g.dataset.ga==='1')};
+  el.querySelectorAll('details.cgrp').forEach(d=>d.addEventListener('toggle',()=>{const k=d.dataset.g;if(k[0]==='c'){d.open?OPENC.add(k):OPENC.delete(k)}else{d.open?CLOSEDG.delete(k):CLOSEDG.add(k)}try{localStorage.setItem('cp_openc',JSON.stringify([...OPENC]));localStorage.setItem('cp_closedg',JSON.stringify([...CLOSEDG]))}catch(x){}}));
   el.onclick=e=>{const ab=e.target.closest('.alb button');if(ab){openD(ab.dataset.n);return}const b=e.target.closest('.crow>button');if(b){const p=b.nextElementSibling;p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)}}}
 
 function drawTL(L){
